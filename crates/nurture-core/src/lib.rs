@@ -1,6 +1,10 @@
 //! Platform-independent Project Nurture domain foundation.
 //! No networking, inference runtime, UI, or platform APIs belong here.
 
+mod persistence;
+
+pub use persistence::{CompanionRepository, PersistenceError};
+
 use std::time::{SystemTime, UNIX_EPOCH};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -9,6 +13,29 @@ pub enum LifecycleStage {
     Child,
     Adolescent,
     Adult,
+}
+
+impl LifecycleStage {
+    pub(crate) fn as_db_value(&self) -> &'static str {
+        match self {
+            Self::Infant => "infant",
+            Self::Child => "child",
+            Self::Adolescent => "adolescent",
+            Self::Adult => "adult",
+        }
+    }
+
+    pub(crate) fn from_db_value(value: &str) -> Result<Self, PersistenceError> {
+        match value {
+            "infant" => Ok(Self::Infant),
+            "child" => Ok(Self::Child),
+            "adolescent" => Ok(Self::Adolescent),
+            "adult" => Ok(Self::Adult),
+            other => Err(PersistenceError::InvalidStoredValue(format!(
+                "unknown lifecycle stage: {other}"
+            ))),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -36,7 +63,8 @@ pub enum BirthError {
     ClockUnavailable,
 }
 
-/// Installation-level slot. Exactly one active companion is permitted.
+/// Installation-level in-memory slot, retained for lightweight domain use and tests.
+/// Production persistence uses CompanionRepository and its SQLite singleton constraint.
 #[derive(Debug, Default)]
 pub struct CompanionSlot {
     companion: Option<Companion>,
