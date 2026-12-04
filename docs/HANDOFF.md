@@ -16,14 +16,16 @@ The pretrained foundation model has general prior knowledge. Owner-specific pers
 - [x] Rust workspace and nurture-core domain foundation.
 - [x] In-memory single-companion slot and birth validation.
 - [x] SQLite-backed CompanionRepository with schema migration version 1.
+- [x] `nurture-api` application service wrapping the repository for UI-facing first-launch lookup and birth.
 - [x] Database-level singleton constraint (singleton primary key constrained to 1).
 - [x] Persistent create/read/reset operations.
 - [x] Tests for empty state, birth, duplicate prevention, restart persistence, blank identity rejection and explicit reset.
+- [x] Application-service tests for empty first launch, generated ID birth, duplicate prevention, restart restoration and invalid names.
 - [x] Flutter application shell and widget test.
 - [x] GitHub Actions: Rust formatting, unit tests and Clippy passed; Flutter dependency resolution, analysis and widget tests passed on the latest complete run (2026-12-04, commit dfcecd9).
 - [x] Product, architecture, implementation, memory, learning, voice, privacy and acceptance docs.
 - [ ] Commit the generated Cargo.lock to the repository. CI currently generates it and runs locked checks; the lockfile is available as the cargo-lockfile artifact.
-- [ ] Generated Flutter/Rust bridge and app-level persistent birth flow.
+- [ ] Generated Flutter/Rust bridge and app-level persistent birth flow (service boundary now exists in `crates/nurture-api`).
 - [ ] Bundled model and local inference.
 - [ ] Offline speech assets/runtime.
 
@@ -55,10 +57,10 @@ The latest complete run passed all Rust and Flutter jobs. Workflow link: https:/
 
 ## Next actions
 
-1. Commit the generated Cargo.lock from the CI artifact.
-2. Integrate flutter_rust_bridge and expose get/create companion to Dart.
-3. Build a minimal birth screen and persist the created companion locally.
-4. Generate all five Flutter platform runners and validate builds.
+1. Integrate flutter_rust_bridge around `nurture-api` and expose get/create companion to Dart.
+2. Build a minimal birth screen and persist the created companion locally.
+3. Generate all five Flutter platform runners and validate builds.
+4. Commit the complete generated Cargo.lock from a clean workspace resolution.
 5. Benchmark bundled model candidates on iPhone 17 Pro Max and a 16 GB CPU desktop; record licence evidence.
 6. Integrate local inference only after qualification.
 
