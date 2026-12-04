@@ -1,47 +1,66 @@
 # Project Nurture — AI Handoff
 
-Last updated: 2026-12-04. Repository: https://github.com/srgtcauliflour/project-nurture. Current milestone: M0 — Repository foundation.
+Last updated: 2026-12-04. Repository: https://github.com/srgtcauliflour/project-nurture. Current milestone: M1 — durable companion birth and persistence.
 
 ## Locked decisions
+
 Minimal birth; memory-centric learning; adaptive appearance; iOS/Android/Windows/macOS/Linux; independent curiosity within owner permissions; ambitious phased scope; bundled foundational model; offline voice; one active companion per installation.
 
 ## Important truth
+
 The pretrained foundation model has general prior knowledge. Owner-specific personal memory starts empty. Never describe the model as literally untrained. Distinguish model prior, owner-taught knowledge and unverified conversational content.
 
 ## Current implementation
-- [x] Project README and Apache-2.0 licence.
-- [x] Rust workspace and nurture-core foundation crate.
-- [x] In-memory single-companion slot, validation and unit tests.
-- [x] Empty personal-memory domain type.
+
+- [x] Apache-2.0 licence and README.
+- [x] Rust workspace and nurture-core domain foundation.
+- [x] In-memory single-companion slot and birth validation.
+- [x] SQLite-backed CompanionRepository with schema migration version 1.
+- [x] Database-level singleton constraint (singleton primary key constrained to 1).
+- [x] Persistent create/read/reset operations.
+- [x] Tests for empty state, birth, duplicate prevention, restart persistence, blank identity rejection and explicit reset.
 - [x] Flutter application shell and widget test.
 - [x] Initial Rust/Flutter GitHub Actions CI.
-- [x] Product, architecture, implementation, memory, learning, voice, privacy and acceptance-test docs.
-- [ ] Durable SQLite storage and migrations.
-- [ ] Generated Flutter/Rust bridge.
+- [x] Product, architecture, implementation, memory, learning, voice, privacy and acceptance docs.
+- [ ] Generated Flutter/Rust bridge and app-level persistent birth flow.
 - [ ] Bundled model and local inference.
 - [ ] Offline speech assets/runtime.
 
 ## Architecture
-Flutter UI → flutter_rust_bridge → Rust domain core → local storage/model/speech adapters. No network client in the strict-offline core. Model and speech engines remain replaceable. Model weights and voice data require independent licence audits.
 
-## CI commands
-cargo fmt --all -- --check; cargo test --workspace; cargo clippy --workspace --all-targets -- -D warnings; Flutter pub get/analyze/test in apps/nurture_app.
+Flutter UI → flutter_rust_bridge (planned) → Rust domain core → local storage/model/speech adapters. No networking, model inference or UI dependencies belong in the domain core. Model and speech engines remain replaceable. Model weights and voice data require independent licence audits.
+
+## Persistence contract
+
+The SQLite companion table has a singleton primary key with CHECK(singleton = 1), so the database—not merely an in-memory guard—rejects a second companion. Migration version is recorded with PRAGMA user_version. The repository supports open(path), in_memory(), create, get and reset. Reset is a low-level primitive; any UI must require explicit user confirmation and must clearly explain that companion data will be destroyed.
+
+The current schema stores identity, birth timestamp, lifecycle stage and initial development counters. It does not yet store memories, conversation history, personality, imported sources or visual evolution.
+
+## CI
+
+Workflow: .github/workflows/ci.yml. Rust checks: cargo fmt --all -- --check, cargo test --workspace, cargo clippy --workspace --all-targets -- -D warnings. Flutter checks: pub get, analyze --fatal-infos and test in apps/nurture_app.
+
+Cargo.lock must be regenerated and committed after dependency graph changes. CI currently allows Cargo to resolve the lockfile because the SQLite dependency was just introduced; do not claim a locked dependency graph until a generated lockfile is committed.
 
 ## Risks and gaps
-1. No foundation model selected; benchmark and verify commercial redistribution rights first.
+
+1. No foundation model selected; benchmark and verify redistribution rights first.
 2. Native Flutter platform runners and generated Rust bridge are not yet created.
-3. Companion slot is in-memory; transactional persistent enforcement is M1.
-4. Memory type is a domain placeholder; full source-backed records and schema are M2.
+3. SQLite persistence is implemented in Rust but not yet wired into the Flutter app.
+4. Full source-backed memory schema and learning pipeline are M2.
 5. sherpa-onnx and llama.cpp are candidates, not integrated dependencies.
 6. Native dependency versions require cross-platform validation before pinning.
+7. Reset currently deletes the companion row only; future reset must cascade through all owner data after confirmation.
 
 ## Next actions
-1. Get CI green and fix code rather than weaken checks.
-2. Add SQLite schema/migrations and a database-level single-companion constraint.
-3. Integrate flutter_rust_bridge and a Dart-to-Rust identity call.
+
+1. Validate the SQLite repository with GitHub Actions and fix any errors.
+2. Integrate flutter_rust_bridge and expose get/create companion to Dart.
+3. Build a minimal birth screen and persist the created companion locally.
 4. Generate all five Flutter platform runners and validate builds.
-5. Benchmark bundled model candidates on iPhone 17 Pro Max and 16 GB CPU desktop; record licence evidence.
+5. Benchmark bundled model candidates on iPhone 17 Pro Max and a 16 GB CPU desktop; record licence evidence.
 6. Integrate local inference only after qualification.
 
 ## Working rules
+
 Read this file before every implementation session. Update it and README after every meaningful change. Never claim planned tests passed. Keep CI strict. Never commit user learning materials, memories, recordings, p12 files, certificates or API keys.
