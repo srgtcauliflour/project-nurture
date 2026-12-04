@@ -42,8 +42,11 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'Moss');
-    await tester.ensureVisible(find.text('Begin their life'));
-    await tester.tap(find.text('Begin their life'));
+    await tester.pump();
+    await tester.ensureVisible(find.byType(FilledButton));
+    final birthButton = tester.widget<FilledButton>(find.byType(FilledButton));
+    expect(birthButton.onPressed, isNotNull);
+    await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
 
     expect(store.companion?.name, 'Moss');

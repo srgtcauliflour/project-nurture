@@ -145,6 +145,7 @@ class BirthScreen extends StatefulWidget {
 
 class _BirthScreenState extends State<BirthScreen> {
   final _nameController = TextEditingController();
+  bool _canCreate = false;
 
   @override
   void dispose() {
@@ -154,8 +155,6 @@ class _BirthScreenState extends State<BirthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final canCreate = _nameController.text.trim().isNotEmpty;
-
     return Scaffold(
       appBar: AppBar(title: const Text('Project Nurture')),
       body: LayoutBuilder(
@@ -192,9 +191,11 @@ class _BirthScreenState extends State<BirthScreen> {
                         maxLength: 32,
                         textCapitalization: TextCapitalization.words,
                         textInputAction: TextInputAction.done,
-                        onChanged: (_) => setState(() {}),
+                        onChanged: (value) => setState(() {
+                          _canCreate = value.trim().isNotEmpty;
+                        }),
                         onSubmitted: (_) {
-                          if (canCreate && !widget.isCreating) {
+                          if (_canCreate && !widget.isCreating) {
                             unawaited(
                               widget.onBirth(_nameController.text.trim()),
                             );
@@ -218,7 +219,7 @@ class _BirthScreenState extends State<BirthScreen> {
                       ],
                       const SizedBox(height: 12),
                       FilledButton(
-                        onPressed: canCreate && !widget.isCreating
+                        onPressed: _canCreate && !widget.isCreating
                             ? () => widget.onBirth(_nameController.text.trim())
                             : null,
                         child: widget.isCreating
