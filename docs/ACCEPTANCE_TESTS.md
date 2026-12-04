@@ -41,7 +41,8 @@ Tests marked planned are not implemented yet; their documentation is not evidenc
 - [ ] Personal content is absent from logs. (planned)
 
 ## Platforms and hardware
-- [ ] Shared core builds on iOS ARM64, Android ARM64, Windows x64, macOS Apple Silicon and Linux x64. (planned)
+- [ ] Native Rust library builds on iOS ARM64 and Android ARM64. (native CI jobs added; first run pending)
+- [ ] Native Rust library builds on Windows x64, macOS Apple Silicon and Linux x64. (planned)
 - [ ] CPU inference fallback works. (planned)
 - [ ] Memory, latency, battery and thermal budgets are met. (planned)
 - [ ] iPhone 17 Pro Max is a required mobile qualification device. (planned)

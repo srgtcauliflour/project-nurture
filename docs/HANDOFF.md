@@ -24,8 +24,8 @@ The pretrained foundation model has general prior knowledge. Owner-specific pers
 - [x] CI generates Cargokit integration and bridge sources; run #87 validated all five platform outputs and the sync job committed them.
 - [x] Verify birth-flow widget tests and app analysis on CI (run #87 Flutter job passed; all four widget tests green).
 - [x] Commit generated Cargokit plugin, platform runners, generated Rust FFI and Cargo.lock (sync commit c9f820e).
-- [ ] Verify native Rust library builds on iOS/Android and other target platforms.
-- [ ] Verify the complete birth flow on a physical iPhone and produce a signed IPA.
+- [ ] Verify native Rust library builds on iOS/Android through the new native-build CI job (first run pending).
+- [ ] Verify the complete birth flow on a physical iPhone and produce a signed IPA. CI now produces unsigned iOS device output; signing and device validation remain pending.
 - [ ] Bundled model and local inference.
 - [ ] Offline speech assets/runtime.
 

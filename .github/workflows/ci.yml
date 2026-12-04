@@ -90,6 +90,59 @@ jobs:
           path: crates/nurture-api/src/frb_generated.rs
           if-no-files-found: error
 
+  native-builds:
+    name: Native build (${{ matrix.target }})
+    needs: [rust, flutter]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: android-arm64
+            runner: ubuntu-latest
+          - target: ios
+            runner: xcode-27
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Resolve Flutter dependencies
+        working-directory: apps/nurture_app
+        run: flutter pub get
+      - name: Confirm Xcode 27 toolchain
+        if: matrix.target == 'ios'
+        run: xcodebuild -version
+      - name: Build Android ARM64 debug APK
+        if: matrix.target == 'android-arm64'
+        working-directory: apps/nurture_app
+        run: flutter build apk --debug --target-platform android-arm64
+      - name: Build iOS simulator app
+        if: matrix.target == 'ios'
+        working-directory: apps/nurture_app
+        run: flutter build ios --simulator --debug
+      - name: Build iOS device app (unsigned)
+        if: matrix.target == 'ios'
+        working-directory: apps/nurture_app
+        run: flutter build ios --release --no-codesign
+      - uses: actions/upload-artifact@v4
+        if: matrix.target == 'android-arm64'
+        with:
+          name: nurture-android-arm64-debug
+          path: apps/nurture_app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: matrix.target == 'ios'
+        with:
+          name: nurture-ios-native-builds
+          path: |
+            apps/nurture_app/build/ios/iphonesimulator/Runner.app/
+            apps/nurture_app/build/ios/iphoneos/Runner.app/
+          if-no-files-found: error
+
   sync-generated:
     name: Commit generated native integration
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

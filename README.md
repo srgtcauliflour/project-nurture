@@ -34,8 +34,11 @@ Implemented:
 - GitHub Actions checks for Rust formatting/tests/Clippy and Flutter analysis/widget tests.
 - Product, architecture, privacy, memory, learning, voice, acceptance and handoff documentation.
 
+In progress:
+- Native Android ARM64 APK and iOS simulator/device compilation are now part of CI; the first native build run is pending.
+
 Not yet implemented:
-- Verified native iOS/Android/device builds and signed IPA packaging.
+- Signed IPA packaging and physical-device validation.
 - Bundled language model, inference runtime and model qualification.
 - Offline ASR/TTS assets and runtime.
 - Full learning/memory ingestion pipeline and habitat experience.
@@ -73,7 +76,7 @@ flutter analyze --fatal-infos
 flutter test
 ~~~
 
-CI performs this integration and, after Flutter and Rust validation pass, commits generated Cargokit, platform runner, Rust FFI and Cargo.lock changes to `main`. The commit triggers a clean follow-up CI run. Bridge generation runs once in the Flutter job; the Rust job compiles the checked-in generated FFI directly.
+CI performs this integration and, after Flutter and Rust validation pass, commits generated Cargokit, platform runner, Rust FFI and Cargo.lock changes to `main`. The commit triggers a clean follow-up CI run. Bridge generation runs once in the Flutter job; the Rust job compiles the checked-in generated FFI directly. Native build jobs then compile an Android ARM64 debug APK, an iOS simulator app and an unsigned iOS device app using the Xcode 27 runner.
 
 The app opens the installation-local SQLite store through Rust, displays the birth flow when no companion exists, and restores an existing companion on later launches. It intentionally does not pretend that inference, speech or the companion habitat are implemented yet.
 
