@@ -12,6 +12,7 @@ Tests marked planned are not implemented yet; their documentation is not evidenc
 - [x] Explicit reset removes the current companion and permits replacement. (SQLite repository test; UI confirmation still required)
 - [ ] Application service exposes first-launch lookup and creates a persistent companion with a generated installation-local ID. (implementation and tests added; CI validation pending)
 - [ ] Application service rejects duplicate birth and restores identity after repository reopen. (implementation and tests added; CI validation pending)
+- [ ] Generated FRB bindings compile and expose initialise_store, get_companion and create_companion to Dart. (CI generation pending)
 - [ ] Identity is wired to Flutter and survives app restart on target devices. (planned)
 - [ ] Identity survives upgrade and model replacement. (planned)
 
