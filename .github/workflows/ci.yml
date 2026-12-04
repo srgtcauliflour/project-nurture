@@ -47,6 +47,7 @@ jobs:
           name: nurture-generated-rust-ffi
           path: crates/nurture-api/src/frb_generated.rs
           if-no-files-found: warn
+
   flutter:
     name: Flutter application shell
     runs-on: ubuntu-latest
@@ -60,6 +61,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Install flutter_rust_bridge code generator
         run: cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
+      - name: Generate Flutter platform runners
+        working-directory: apps/nurture_app
+        run: flutter create --platforms=android,ios,linux,macos,windows --org com.srgtcauliflour .
       - name: Integrate native Rust builds
         working-directory: apps/nurture_app
         run: >-
@@ -72,6 +76,12 @@ jobs:
           --skip-fvm-install
       - name: Generate Dart/Rust bridge bindings
         run: flutter_rust_bridge_codegen generate --config-file flutter_rust_bridge.yaml
+      - working-directory: apps/nurture_app
+        run: flutter pub get
+      - working-directory: apps/nurture_app
+        run: flutter analyze --fatal-infos
+      - working-directory: apps/nurture_app
+        run: flutter test
       - uses: actions/upload-artifact@v4
         with:
           name: nurture-rust-integration-scaffold
@@ -86,9 +96,43 @@ jobs:
             apps/nurture_app/pubspec.lock
             apps/nurture_app/lib/src/rust/
           if-no-files-found: warn
-      - working-directory: apps/nurture_app
-        run: flutter pub get
-      - working-directory: apps/nurture_app
-        run: flutter analyze --fatal-infos
-      - working-directory: apps/nurture_app
-        run: flutter test
+
+  sync-generated:
+    name: Commit generated native integration
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [rust, flutter]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: cargo-lockfile
+          path: /tmp/nurture-lock
+      - uses: actions/download-artifact@v4
+        with:
+          name: nurture-generated-rust-ffi
+          path: /tmp/nurture-ffi
+      - uses: actions/download-artifact@v4
+        with:
+          name: nurture-rust-integration-scaffold
+          path: /tmp/nurture-scaffold
+      - name: Commit reproducible generated files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp /tmp/nurture-lock/Cargo.lock Cargo.lock
+          cp /tmp/nurture-ffi/frb_generated.rs crates/nurture-api/src/frb_generated.rs
+          cp -a /tmp/nurture-scaffold/. apps/nurture_app/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Cargo.lock crates/nurture-api/src/frb_generated.rs apps/nurture_app
+          if git diff --cached --quiet; then
+            echo "Generated integration is already up to date."
+          else
+            git commit -m "build: commit generated native integration scaffold"
+            git push origin HEAD:main
+            gh workflow run ci.yml --ref main
+          fi

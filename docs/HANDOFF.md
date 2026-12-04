@@ -14,20 +14,16 @@ The pretrained foundation model has general prior knowledge. Owner-specific pers
 
 - [x] Apache-2.0 licence and README.
 - [x] Rust workspace and nurture-core domain foundation.
-- [x] In-memory single-companion slot and birth validation.
-- [x] SQLite-backed CompanionRepository with schema migration version 1.
-- [x] `nurture-api` application service wrapping the repository for UI-facing first-launch lookup and birth.
-- [x] Database-level singleton constraint (singleton primary key constrained to 1).
-- [x] Persistent create/read/reset operations.
-- [x] Tests for empty DB, birth, duplicate companion, restart persistence, blank identity rejection and explicit reset.
-- [x] Application-service tests for first launch, birth, duplicate prevention, restart restoration and invalid names (Rust CI run #82 passed).
-- [x] Flutter Rust Bridge API functions for store initialisation, lookup and birth.
+- [x] SQLite-backed CompanionRepository with schema migration version 1 and database-enforced single-companion identity.
+- [x] `nurture-api` application service and Flutter Rust Bridge functions for store initialisation, lookup and birth.
 - [x] Generated Dart bindings committed under `apps/nurture_app/lib/src/rust/`.
-- [x] Generated Rust FFI module is regenerated and compiled by CI.
-- [x] Five-platform Cargokit integration command completes and archives a scaffold artifact in CI (run #82).
-- [x] Flutter birth screen, companion home screen and store abstraction added; widget tests cover first launch, birth, restored identity and blank-name prevention (run pending).
-- [x] Rust-backed Flutter store adapter added using the application support directory and local SQLite database path (native runtime build pending).
-- [ ] Commit the generated Cargokit plugin scaffold and Cargo.lock to the repository.
+- [x] Rust application-service tests for first launch, birth, duplicate prevention, restart restoration and invalid names (run #82 passed).
+- [x] Flutter birth screen, companion home screen and injectable `CompanionStore` boundary.
+- [x] Rust-backed Flutter store adapter using the application-support directory and local SQLite database path.
+- [x] Widget tests for first launch, birth, restored identity and blank-name prevention; the missing Material UI test import was fixed after run #83 analyzer feedback (validation pending).
+- [x] CI generates Cargokit integration and bridge sources; run #82 validated all five platform integration outputs.
+- [ ] Verify the updated birth-flow widget tests and app analysis on CI.
+- [ ] Commit generated Cargokit plugin, platform runners, generated Rust FFI and Cargo.lock. A post-check sync job has been added to do this automatically on successful pushes to main.
 - [ ] Verify native Rust library builds on iOS/Android and other target platforms.
 - [ ] Verify the complete birth flow on a physical iPhone and produce a signed IPA.
 - [ ] Bundled model and local inference.
@@ -45,15 +41,15 @@ The current schema stores identity, birth timestamp, lifecycle stage and initial
 
 ## CI
 
-Workflow: .github/workflows/ci.yml. Rust checks: cargo fmt --all -- --check, cargo generate-lockfile, cargo test --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings. Flutter checks: FRB integration and code generation, pub get, analyze --fatal-infos and test.
+Workflow: .github/workflows/ci.yml. Rust checks: cargo fmt --all -- --check, cargo generate-lockfile, cargo test --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings. Flutter checks: generate platform runners, FRB/Cargokit integration and code generation, pub get, analyze --fatal-infos and widget tests. After both jobs pass on a push to main, the sync job commits generated build integration, Rust FFI and Cargo.lock, then dispatches a clean verification run.
 
-Run #82 passed both jobs: Rust formatting, tests, Clippy and generated FFI; Flutter Cargokit integration scaffold generation, dependency resolution, analysis and widget tests for the baseline before the new birth UI. Run: https://github.com/srgtcauliflour/project-nurture/actions/runs/47322101919. The current birth-flow commit awaits validation.
+Run #82 passed the full baseline: https://github.com/srgtcauliflour/project-nurture/actions/runs/47322101919. Run #83 found only the missing test import in Flutter analysis; the fix is included in the current commit. Do not claim the new UI tests passed until a later run is green.
 
 ## Risks and gaps
 
 1. No foundation model selected; benchmark and verify redistribution rights first.
-2. Native plugin scaffold is generated in CI but not committed; platform runner projects and native builds remain unverified.
-3. The new Rust-backed app startup and birth UI are implemented but not yet validated by CI or on-device.
+2. Generated platform runners and Cargokit integration are not yet checked in; the new CI sync job will commit them after successful checks.
+3. Rust-backed app startup and birth UI are implemented but not yet validated on a physical device.
 4. Full source-backed memory schema and learning pipeline are M2.
 5. sherpa-onnx and llama.cpp are candidates, not integrated dependencies.
 6. Native dependency versions require cross-platform validation before pinning.
@@ -61,10 +57,10 @@ Run #82 passed both jobs: Rust formatting, tests, Clippy and generated FFI; Flut
 
 ## Next actions
 
-1. Run CI on the new Flutter birth flow and fix any analyzer/test failures.
-2. Commit the reproducible Cargokit plugin scaffold, generated Rust FFI source and Cargo.lock.
-3. Add platform runner projects and build an iOS simulator app plus Android debug APK.
-4. Verify first-launch birth, restart restoration and duplicate prevention on target devices.
+1. Verify the fixed Flutter birth-flow tests and the five platform runner generation in CI.
+2. Allow the post-check sync job to commit generated native scaffolding, Rust FFI and Cargo.lock; verify the clean follow-up run.
+3. Build iOS simulator and Android debug targets, then validate first-launch birth and restart restoration.
+4. Produce and test a signed IPA on the iPhone 17 Pro Max.
 5. Benchmark bundled model candidates on the iPhone 17 Pro Max and a 16 GB CPU desktop; record licence evidence.
 
 ## Working rules

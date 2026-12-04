@@ -2,7 +2,7 @@
 
 A private, offline-first AI companion that grows through owner-directed education, persistent memory, voice interaction and adaptive visual development.
 
-> **Status:** M0 is complete. M1 now has a Rust SQLite identity store, a Flutter/Rust bridge and a first-launch companion birth flow. GitHub Actions run #82 passed Rust formatting, tests, Clippy, bridge generation, five-platform Cargokit scaffolding, Flutter analysis and widget tests for the pre-birth-flow baseline. The new birth-flow implementation is awaiting its next CI run. No model weights are included; model selection remains gated on device benchmarks and redistribution-licence review.
+> **Status:** M0 is complete. M1 now has a Rust SQLite identity store, a Flutter/Rust bridge and a first-launch companion birth flow. Run #82 passed the complete pre-birth-flow Rust and Flutter pipeline. Run #83 caught a missing UI-package import in the new widget tests; the import is fixed here. The workflow now generates all five Flutter platform runners, integrates Cargokit, and commits the generated native scaffold, Rust FFI source and Cargo.lock after successful checks. No model weights are included; model selection remains gated on device benchmarks and redistribution-licence review.
 
 ## Product commitments
 
@@ -35,8 +35,7 @@ Implemented:
 - Product, architecture, privacy, memory, learning, voice, acceptance and handoff documentation.
 
 Not yet implemented:
-- Committed native Cargokit scaffold and platform runner projects. CI currently generates and archives the five-platform Cargokit scaffold before Flutter dependency resolution.
-- Verified iOS/Android/device builds and signed IPA packaging.
+- Verified native iOS/Android/device builds and signed IPA packaging.
 - Bundled language model, inference runtime and model qualification.
 - Offline ASR/TTS assets and runtime.
 - Full learning/memory ingestion pipeline and habitat experience.
@@ -63,19 +62,20 @@ cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 ~~~
 
-Flutter application (generate the local Rust plugin scaffold before resolving dependencies):
+Flutter application:
 
 ~~~sh
 cd apps/nurture_app
+flutter create --platforms=android,ios,linux,macos,windows --org com.srgtcauliflour .
 flutter_rust_bridge_codegen integrate --rust-crate-name nurture_api --rust-crate-dir ../../crates/nurture-api --platforms android,ios,linux,macos,windows --no-write-lib --no-integration-test --skip-fvm-install
 flutter pub get
 flutter analyze --fatal-infos
 flutter test
 ~~~
 
-The CI workflow performs the same bridge integration and binding generation. Its generated scaffold is currently archived as a workflow artifact; committing it is the next native-integration task.
+CI performs this integration and, after both jobs pass, commits the generated Cargokit plugin, platform runner projects, Rust FFI module and Cargo.lock to `main`. The commit triggers a clean follow-up CI run to verify the checked-in outputs.
 
-The app shell now opens the installation-local SQLite store through Rust, displays the birth flow when no companion exists, and restores an existing companion on later launches. It intentionally does not pretend that inference, speech or the companion habitat are implemented yet.
+The app opens the installation-local SQLite store through Rust, displays the birth flow when no companion exists, and restores an existing companion on later launches. It intentionally does not pretend that inference, speech or the companion habitat are implemented yet.
 
 ## Model and asset policy
 
