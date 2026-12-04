@@ -1,11 +1,18 @@
 name: Project Nurture CI
+
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: project-nurture-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
+
 jobs:
   rust:
     name: Rust core
