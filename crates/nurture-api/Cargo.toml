@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
 [dependencies]
+flutter_rust_bridge = "2.13.0"
 nurture-core = { path = "../nurture-core" }
 
 [dev-dependencies]
