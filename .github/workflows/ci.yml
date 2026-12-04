@@ -15,14 +15,22 @@ permissions:
 
 jobs:
   rust:
-    name: Rust core
+    name: Rust core and generated FFI
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - name: Install flutter_rust_bridge code generator
+        run: cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
+      - name: Generate bridge sources
+        run: flutter_rust_bridge_codegen generate --config-file flutter_rust_bridge.yaml
       - run: cargo fmt --all -- --check
       - run: cargo generate-lockfile
       - run: cargo test --workspace --locked
@@ -32,6 +40,12 @@ jobs:
         with:
           name: cargo-lockfile
           path: Cargo.lock
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nurture-generated-rust-ffi
+          path: crates/nurture-api/src/frb_generated.rs
           if-no-files-found: warn
   flutter:
     name: Flutter application shell
@@ -46,14 +60,32 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Install flutter_rust_bridge code generator
         run: cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
+      - name: Integrate native Rust builds
+        working-directory: apps/nurture_app
+        run: >-
+          flutter_rust_bridge_codegen integrate
+          --rust-crate-name nurture_api
+          --rust-crate-dir ../../crates/nurture-api
+          --platforms android,ios,linux,macos,windows
+          --no-write-lib
+          --no-integration-test
+          --skip-fvm-install
       - name: Generate Dart/Rust bridge bindings
         run: flutter_rust_bridge_codegen generate --config-file flutter_rust_bridge.yaml
       - uses: actions/upload-artifact@v4
         with:
-          name: nurture-rust-bridge-bindings
+          name: nurture-rust-integration-scaffold
           path: |
+            apps/nurture_app/rust_builder/
+            apps/nurture_app/android/
+            apps/nurture_app/ios/
+            apps/nurture_app/linux/
+            apps/nurture_app/macos/
+            apps/nurture_app/windows/
+            apps/nurture_app/pubspec.yaml
+            apps/nurture_app/pubspec.lock
             apps/nurture_app/lib/src/rust/
-            crates/nurture-api/src/frb_generated.rs
+          if-no-files-found: warn
       - working-directory: apps/nurture_app
         run: flutter pub get
       - working-directory: apps/nurture_app
