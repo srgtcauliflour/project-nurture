@@ -8,7 +8,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_rust_bridge: ^2.13.0
+  flutter_rust_bridge: 2.13.0
   material_ui: ^1.12.0
   nurture_api:
     path: rust_builder

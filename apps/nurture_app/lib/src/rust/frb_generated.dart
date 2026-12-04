@@ -4,14 +4,11 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api.dart';
-
 import 'dart:async';
 import 'dart:convert';
-
 import 'frb_generated.dart';
 import 'frb_generated.io.dart'
     if (dart.library.js_interop) 'frb_generated.web.dart';
-
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 /// Main entrypoint of the Rust API
@@ -21,6 +18,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 
   RustLib._();
 
+  /// Initialize flutter_rust_bridge
   static Future<void> init({
     RustLibApi? api,
     BaseHandler? handler,
@@ -35,10 +33,20 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
     );
   }
 
-  static void initMock({required RustLibApi api}) {
-    instance.initMockImpl(api: api);
+  /// Initialize flutter_rust_bridge in mock mode.
+  /// No libraries for FFI are loaded.
+  static void initMock({
+    required RustLibApi api,
+  }) {
+    instance.initMockImpl(
+      api: api,
+    );
   }
 
+  /// Dispose flutter_rust_bridge
+  ///
+  /// The call to this function is optional, since flutter_rust_bridge (and everything else)
+  /// is automatically disposed when the app stops.
   static void dispose() => instance.disposeImpl();
 
   @override
@@ -64,16 +72,18 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
-        stem: 'nurture_api',
-        ioDirectory: '../../crates/nurture-api/target/release/',
-        webPrefix: 'pkg/',
-        wasmBindgenName: 'wasm_bindgen',
-      );
+    stem: 'nurture_api',
+    ioDirectory: '../../crates/nurture-api/target/release/',
+    webPrefix: 'pkg/',
+    wasmBindgenName: 'wasm_bindgen',
+  );
 }
 
 abstract class RustLibApi extends BaseApi {
   Future<CompanionDto> crateApiCreateCompanion({required String name});
+
   Future<CompanionDto?> crateApiGetCompanion();
+
   Future<void> crateApiInitialiseStore({required String databasePath});
 }
 
@@ -86,69 +96,70 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
-  Future<CompanionDto> crateApiCreateCompanion({required String name}) =>
-      handler.executeNormal(
-        NormalTask(
-          callFfi: (port_) {
-            final serializer = SseSerializer(generalizedFrbRustBinding);
-            sse_encode_String(name, serializer);
-            pdeCallFfi(generalizedFrbRustBinding, serializer,
-                funcId: 1, port: port_);
-          },
-          codec: SseCodec(
-            decodeSuccessData: sse_decode_companion_dto,
-            decodeErrorData: sse_decode_String,
-          ),
-          constMeta: kCrateApiCreateCompanionConstMeta,
-          argValues: [name],
-          apiImpl: this,
-        ),
-      );
+  Future<CompanionDto> crateApiCreateCompanion({required String name}) {
+    return handler.executeNormal(NormalTask(
+      callFfi: (port_) {
+        final serializer = SseSerializer(generalizedFrbRustBinding);
+        sse_encode_String(name, serializer);
+        pdeCallFfi(generalizedFrbRustBinding, serializer,
+            funcId: 1, port: port_);
+      },
+      codec: SseCodec(
+        decodeSuccessData: sse_decode_companion_dto,
+        decodeErrorData: sse_decode_String,
+      ),
+      constMeta: kCrateApiCreateCompanionConstMeta,
+      argValues: [name],
+      apiImpl: this,
+    ));
+  }
 
-  TaskConstMeta get kCrateApiCreateCompanionConstMeta =>
-      const TaskConstMeta(debugName: "create_companion", argNames: ["name"]);
+  TaskConstMeta get kCrateApiCreateCompanionConstMeta => const TaskConstMeta(
+        debugName: "create_companion",
+        argNames: ["name"],
+      );
 
   @override
-  Future<CompanionDto?> crateApiGetCompanion() => handler.executeNormal(
-        NormalTask(
-          callFfi: (port_) => pdeCallFfi(
-            generalizedFrbRustBinding,
-            SseSerializer(generalizedFrbRustBinding),
-            funcId: 2,
-            port: port_,
-          ),
-          codec: SseCodec(
-            decodeSuccessData: sse_decode_opt_box_autoadd_companion_dto,
-            decodeErrorData: sse_decode_String,
-          ),
-          constMeta: kCrateApiGetCompanionConstMeta,
-          argValues: [],
-          apiImpl: this,
-        ),
-      );
+  Future<CompanionDto?> crateApiGetCompanion() {
+    return handler.executeNormal(NormalTask(
+      callFfi: (port_) {
+        final serializer = SseSerializer(generalizedFrbRustBinding);
+        pdeCallFfi(generalizedFrbRustBinding, serializer,
+            funcId: 2, port: port_);
+      },
+      codec: SseCodec(
+        decodeSuccessData: sse_decode_opt_box_autoadd_companion_dto,
+        decodeErrorData: sse_decode_String,
+      ),
+      constMeta: kCrateApiGetCompanionConstMeta,
+      argValues: [],
+      apiImpl: this,
+    ));
+  }
 
-  TaskConstMeta get kCrateApiGetCompanionConstMeta =>
-      const TaskConstMeta(debugName: "get_companion", argNames: []);
+  TaskConstMeta get kCrateApiGetCompanionConstMeta => const TaskConstMeta(
+        debugName: "get_companion",
+        argNames: [],
+      );
 
   @override
-  Future<void> crateApiInitialiseStore({required String databasePath}) =>
-      handler.executeNormal(
-        NormalTask(
-          callFfi: (port_) {
-            final serializer = SseSerializer(generalizedFrbRustBinding);
-            sse_encode_String(databasePath, serializer);
-            pdeCallFfi(generalizedFrbRustBinding, serializer,
-                funcId: 3, port: port_);
-          },
-          codec: SseCodec(
-            decodeSuccessData: sse_decode_unit,
-            decodeErrorData: sse_decode_String,
-          ),
-          constMeta: kCrateApiInitialiseStoreConstMeta,
-          argValues: [databasePath],
-          apiImpl: this,
-        ),
-      );
+  Future<void> crateApiInitialiseStore({required String databasePath}) {
+    return handler.executeNormal(NormalTask(
+      callFfi: (port_) {
+        final serializer = SseSerializer(generalizedFrbRustBinding);
+        sse_encode_String(databasePath, serializer);
+        pdeCallFfi(generalizedFrbRustBinding, serializer,
+            funcId: 3, port: port_);
+      },
+      codec: SseCodec(
+        decodeSuccessData: sse_decode_unit,
+        decodeErrorData: sse_decode_String,
+      ),
+      constMeta: kCrateApiInitialiseStoreConstMeta,
+      argValues: [databasePath],
+      apiImpl: this,
+    ));
+  }
 
   TaskConstMeta get kCrateApiInitialiseStoreConstMeta => const TaskConstMeta(
         debugName: "initialise_store",
@@ -156,18 +167,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @protected
-  String dco_decode_String(dynamic raw) => raw as String;
+  String dco_decode_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as String;
+  }
 
   @protected
-  CompanionDto dco_decode_box_autoadd_companion_dto(dynamic raw) =>
-      dco_decode_companion_dto(raw);
+  CompanionDto dco_decode_box_autoadd_companion_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_companion_dto(raw);
+  }
 
   @protected
   CompanionDto dco_decode_companion_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8) {
+    if (arr.length != 8)
       throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
-    }
     return CompanionDto(
       id: dco_decode_String(arr[0]),
       name: dco_decode_String(arr[1]),
@@ -181,96 +197,135 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) => raw as Uint8List;
+  Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as Uint8List;
+  }
 
   @protected
-  CompanionDto? dco_decode_opt_box_autoadd_companion_dto(dynamic raw) =>
-      raw == null ? null : dco_decode_box_autoadd_companion_dto(raw);
+  CompanionDto? dco_decode_opt_box_autoadd_companion_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_companion_dto(raw);
+  }
 
   @protected
-  BigInt dco_decode_u_64(dynamic raw) => dcoDecodeU64(raw);
+  BigInt dco_decode_u_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeU64(raw);
+  }
 
   @protected
-  int dco_decode_u_8(dynamic raw) => raw as int;
+  int dco_decode_u_8(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
 
   @protected
-  void dco_decode_unit(dynamic raw) {}
+  void dco_decode_unit(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return;
+  }
 
   @protected
-  String sse_decode_String(SseDeserializer deserializer) =>
-      utf8.decoder.convert(sse_decode_list_prim_u_8_strict(deserializer));
+  String sse_decode_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_list_prim_u_8_strict(deserializer);
+    return utf8.decoder.convert(inner);
+  }
 
   @protected
   CompanionDto sse_decode_box_autoadd_companion_dto(
-          SseDeserializer deserializer) =>
-      sse_decode_companion_dto(deserializer);
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_companion_dto(deserializer));
+  }
 
   @protected
   CompanionDto sse_decode_companion_dto(SseDeserializer deserializer) {
-    final id = sse_decode_String(deserializer);
-    final name = sse_decode_String(deserializer);
-    final bornAtUnixSeconds = sse_decode_u_64(deserializer);
-    final lifecycleStage = sse_decode_String(deserializer);
-    final experience = sse_decode_u_64(deserializer);
-    final curiosity = sse_decode_u_8(deserializer);
-    final creativity = sse_decode_u_8(deserializer);
-    final socialDevelopment = sse_decode_u_8(deserializer);
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_bornAtUnixSeconds = sse_decode_u_64(deserializer);
+    var var_lifecycleStage = sse_decode_String(deserializer);
+    var var_experience = sse_decode_u_64(deserializer);
+    var var_curiosity = sse_decode_u_8(deserializer);
+    var var_creativity = sse_decode_u_8(deserializer);
+    var var_socialDevelopment = sse_decode_u_8(deserializer);
     return CompanionDto(
-      id: id,
-      name: name,
-      bornAtUnixSeconds: bornAtUnixSeconds,
-      lifecycleStage: lifecycleStage,
-      experience: experience,
-      curiosity: curiosity,
-      creativity: creativity,
-      socialDevelopment: socialDevelopment,
-    );
+        id: var_id,
+        name: var_name,
+        bornAtUnixSeconds: var_bornAtUnixSeconds,
+        lifecycleStage: var_lifecycleStage,
+        experience: var_experience,
+        curiosity: var_curiosity,
+        creativity: var_creativity,
+        socialDevelopment: var_socialDevelopment);
   }
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
-    final length = sse_decode_i_32(deserializer);
-    return deserializer.buffer.getUint8List(length);
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var len_ = sse_decode_i_32(deserializer);
+    return deserializer.buffer.getUint8List(len_);
   }
 
   @protected
   CompanionDto? sse_decode_opt_box_autoadd_companion_dto(
-      SseDeserializer deserializer) =>
-      sse_decode_bool(deserializer)
-          ? sse_decode_box_autoadd_companion_dto(deserializer)
-          : null;
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_companion_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
 
   @protected
-  BigInt sse_decode_u_64(SseDeserializer deserializer) =>
-      deserializer.buffer.getBigUint64();
+  BigInt sse_decode_u_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getBigUint64();
+  }
 
   @protected
-  int sse_decode_u_8(SseDeserializer deserializer) =>
-      deserializer.buffer.getUint8();
+  int sse_decode_u_8(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint8();
+  }
 
   @protected
-  void sse_decode_unit(SseDeserializer deserializer) {}
+  void sse_decode_unit(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+  }
 
   @protected
-  int sse_decode_i_32(SseDeserializer deserializer) =>
-      deserializer.buffer.getInt32();
+  int sse_decode_i_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getInt32();
+  }
 
   @protected
-  bool sse_decode_bool(SseDeserializer deserializer) =>
-      deserializer.buffer.getUint8() != 0;
+  bool sse_decode_bool(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint8() != 0;
+  }
 
   @protected
-  void sse_encode_String(String self, SseSerializer serializer) =>
-      sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer);
+  void sse_encode_String(String self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer);
+  }
 
   @protected
   void sse_encode_box_autoadd_companion_dto(
-          CompanionDto self, SseSerializer serializer) =>
-      sse_encode_companion_dto(self, serializer);
+      CompanionDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_companion_dto(self, serializer);
+  }
 
   @protected
-  void sse_encode_companion_dto(
-      CompanionDto self, SseSerializer serializer) {
+  void sse_encode_companion_dto(CompanionDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
     sse_encode_String(self.name, serializer);
     sse_encode_u_64(self.bornAtUnixSeconds, serializer);
@@ -284,6 +339,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   void sse_encode_list_prim_u_8_strict(
       Uint8List self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
   }
@@ -291,26 +347,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   void sse_encode_opt_box_autoadd_companion_dto(
       CompanionDto? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
     sse_encode_bool(self != null, serializer);
-    if (self != null) sse_encode_box_autoadd_companion_dto(self, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_companion_dto(self, serializer);
+    }
   }
 
   @protected
-  void sse_encode_u_64(BigInt self, SseSerializer serializer) =>
-      serializer.buffer.putBigUint64(self);
+  void sse_encode_u_64(BigInt self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putBigUint64(self);
+  }
 
   @protected
-  void sse_encode_u_8(int self, SseSerializer serializer) =>
-      serializer.buffer.putUint8(self);
+  void sse_encode_u_8(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint8(self);
+  }
 
   @protected
-  void sse_encode_unit(void self, SseSerializer serializer) {}
+  void sse_encode_unit(void self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+  }
 
   @protected
-  void sse_encode_i_32(int self, SseSerializer serializer) =>
-      serializer.buffer.putInt32(self);
+  void sse_encode_i_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putInt32(self);
+  }
 
   @protected
-  void sse_encode_bool(bool self, SseSerializer serializer) =>
-      serializer.buffer.putUint8(self ? 1 : 0);
+  void sse_encode_bool(bool self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint8(self ? 1 : 0);
+  }
 }
