@@ -2,7 +2,7 @@
 
 A private, offline-first AI companion that grows through owner-directed education, persistent memory, voice interaction and adaptive visual development.
 
-> **Status:** M0 is complete. M1 is underway. The Rust core now has a SQLite-backed companion repository with database-enforced single-companion identity. Rust formatting, tests and Clippy passed in the latest bridge run. Flutter binding generation and dependency resolution passed; Flutter analysis then caught a Flutter 3.50 Material-library deprecation, which has now been migrated to the standalone `material_ui` package. The corrected run is pending. No model weights are included yet; model selection is gated on device benchmarks and redistribution-licence review.
+> **Status:** M0 is complete. M1 is underway. The Rust core now has a SQLite-backed companion repository with database-enforced single-companion identity. Rust formatting, tests and Clippy passed in the latest bridge run. Flutter binding generation and dependency resolution passed; Flutter analysis then caught a Flutter 3.50 Material-library deprecation, which has now been migrated to the standalone `material_ui` package. The corrected bridge run #75 passed both Rust and Flutter jobs, including code generation, analysis and widget tests. No model weights are included yet; model selection is gated on device benchmarks and redistribution-licence review.
 
 ## Product commitments
 
@@ -37,7 +37,7 @@ Implemented:
 - Product, architecture, privacy, memory, learning, voice, acceptance and handoff documentation.
 
 Not yet implemented:
-- App-level persistent birth flow and native Rust library integration. Generated Dart bindings are committed; the Rust-generated FFI module and platform build integration are the next bridge tasks.
+- App-level persistent birth flow and native Rust library integration. Generated Dart bindings are committed. The Rust crate now includes the generated FFI module and CI regenerates it before compilation; CI is being extended to scaffold Cargokit builds for all five targets.
 - Bundled language model, inference runtime and model qualification.
 - Offline ASR/TTS assets and runtime.
 - Full learning/memory ingestion pipeline and habitat experience.
@@ -73,7 +73,7 @@ flutter analyze --fatal-infos
 flutter test
 ~~~
 
-The CI workflow regenerates and validates the Rust dependency lockfile before running locked tests. The generated lockfile is currently retained as a CI artifact and still needs to be committed to the repository. Flutter CI caches the Rust code generator and archives both Dart bindings and the generated Rust FFI module for verification.
+The CI workflow regenerates and validates the Rust dependency lockfile before running locked tests; the lockfile remains a CI artifact and is not yet committed. CI regenerates the Rust FFI module, compiles and tests it, and is now checking Cargokit integration scaffolding for iOS, Android, Windows, macOS and Linux.
 
 The app shell intentionally does not pretend that inference, speech or the companion habitat are implemented yet. Those arrive in staged milestones.
 
