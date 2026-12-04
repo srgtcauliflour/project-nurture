@@ -1,7 +1,7 @@
-pub mod api;
-
 //! Application-facing service boundary between UI bindings and the domain core.
 //! Keep platform UI dependencies out of this crate; this crate is the FFI boundary.
+
+pub mod api;
 
 use nurture_core::{Companion, CompanionRepository, PersistenceError};
 use std::path::Path;
@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+
 /// Owns the local companion repository and exposes safe first-launch operations.
 /// Destructive reset is deliberately not exposed through this application API.
 pub struct CompanionService {
