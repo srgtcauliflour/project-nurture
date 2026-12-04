@@ -26,7 +26,7 @@ The strict-offline domain core has no network path.
 - Domain core: Rust — selected; foundation and SQLite identity repository implemented.
 - SQLite: rusqlite with bundled SQLite — implemented for companion identity. Full schema migrations remain future work.
 - Application API: `nurture-api` — implemented first-launch lookup and create service; destructive reset is intentionally not exposed.
-- Dart/Rust bridge: flutter_rust_bridge 2.13.0 — selected integration target; generated bindings not yet integrated.
+- Dart/Rust bridge: flutter_rust_bridge 2.13.0 — Rust bridge API module implemented; CI code generation added; app runtime integration pending.
 - Local LLM: llama.cpp with GGUF — candidate, model not selected.
 - Semantic retrieval: local embeddings and vector index — pending benchmark.
 - Speech: sherpa-onnx first candidate; whisper.cpp ASR fallback — pending qualification.
