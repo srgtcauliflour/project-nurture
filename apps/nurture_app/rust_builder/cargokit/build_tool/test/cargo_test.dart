@@ -3,7 +3,8 @@ import 'package:test/test.dart';
 
 void main() {
   group('CrateInfo', () {
-    test('keeps Cargo package selector and normalises library artifact name', () {
+    test('keeps Cargo package selector and normalises library artifact name',
+        () {
       final info = CrateInfo.parseManifest('''
 [package]
 name = "nurture-api"
