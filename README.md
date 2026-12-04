@@ -2,7 +2,7 @@
 
 A private, offline-first AI companion that grows through owner-directed education, persistent memory, voice interaction and adaptive visual development.
 
-> **Status:** M0 is complete. M1 now has a Rust SQLite identity store, a Flutter/Rust bridge and a first-launch companion birth flow. Run #82 passed the complete pre-birth-flow Rust and Flutter pipeline. Run #83 caught a missing UI-package import; run #85 confirmed analysis was clean and exposed a short-screen layout overflow in the birth screen tests. The birth screen is now scrollable on compact displays, and the test scrolls the birth action into view. The workflow generates all five Flutter platform runners, integrates Cargokit, and commits the generated native scaffold, Rust FFI source and Cargo.lock after successful checks. No model weights are included; model selection remains gated on device benchmarks and redistribution-licence review.
+> **Status:** M0 is complete. M1 now has a Rust SQLite identity store, a Flutter/Rust bridge and a first-launch companion birth flow. M1 now includes the persistent Rust identity store, Flutter/Rust bridge, first-launch birth flow, and checked-in Cargokit/native runner scaffolding for all five platforms. Run #87 passed Rust and Flutter validation, including all four birth-flow widget tests, and the post-check sync committed the generated platform projects, Cargokit plugin, Rust FFI and Cargo.lock. Run #88 is verifying the checked-in outputs; its Flutter job passed. The Rust workflow is being simplified to compile the committed FFI directly instead of running a duplicate bridge generator. No model weights are included; model selection remains gated on device benchmarks and redistribution-licence review.
 
 ## Product commitments
 
@@ -73,7 +73,7 @@ flutter analyze --fatal-infos
 flutter test
 ~~~
 
-CI performs this integration and, after both jobs pass, commits the generated Cargokit plugin, platform runner projects, Rust FFI module and Cargo.lock to `main`. The commit triggers a clean follow-up CI run to verify the checked-in outputs.
+CI performs this integration and, after Flutter and Rust validation pass, commits generated Cargokit, platform runner, Rust FFI and Cargo.lock changes to `main`. The commit triggers a clean follow-up CI run. Bridge generation runs once in the Flutter job; the Rust job compiles the checked-in generated FFI directly.
 
 The app opens the installation-local SQLite store through Rust, displays the birth flow when no companion exists, and restores an existing companion on later launches. It intentionally does not pretend that inference, speech or the companion habitat are implemented yet.
 

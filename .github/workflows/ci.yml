@@ -19,18 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - name: Install flutter_rust_bridge code generator
-        run: cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
-      - name: Generate bridge sources
-        run: flutter_rust_bridge_codegen generate --config-file flutter_rust_bridge.yaml
       - run: cargo fmt --all -- --check
       - run: cargo generate-lockfile
       - run: cargo test --workspace --locked
@@ -41,15 +33,9 @@ jobs:
           name: cargo-lockfile
           path: Cargo.lock
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: nurture-generated-rust-ffi
-          path: crates/nurture-api/src/frb_generated.rs
-          if-no-files-found: warn
 
   flutter:
-    name: Flutter application shell
+    name: Flutter application and bridge generation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -74,7 +60,7 @@ jobs:
       - name: Generate Flutter platform runners
         working-directory: apps/nurture_app
         run: flutter create --platforms=android,ios,linux,macos,windows --org com.srgtcauliflour .
-      - name: Generate Dart/Rust bridge bindings
+      - name: Generate Dart and Rust bridge bindings
         run: flutter_rust_bridge_codegen generate --config-file flutter_rust_bridge.yaml
       - working-directory: apps/nurture_app
         run: flutter pub get
@@ -98,6 +84,11 @@ jobs:
             apps/nurture_app/lib/src/rust/
           if-no-files-found: warn
           include-hidden-files: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nurture-generated-rust-ffi
+          path: crates/nurture-api/src/frb_generated.rs
+          if-no-files-found: error
 
   sync-generated:
     name: Commit generated native integration

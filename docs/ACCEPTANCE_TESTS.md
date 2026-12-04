@@ -14,9 +14,9 @@ Tests marked planned are not implemented yet; their documentation is not evidenc
 - [x] Application service rejects duplicate birth and restores identity after repository reopen. (Rust service tests; run #82)
 - [x] FRB 2.13.0 code generation succeeds and produces Dart bindings for initialise_store, get_companion and create_companion. (CI generation; run #82)
 - [x] Generated Rust FFI module is included by `nurture-api`; Rust CI regenerates and compiles it. (run #82)
-- [x] Cargokit integration scaffold generates for Android, iOS, Linux, macOS and Windows. (CI artifact; run #82)
+- [x] Cargokit plugin and platform runners for Android, iOS, Linux, macOS and Windows are generated and committed. (sync commit c9f820e; run #87)
 - [ ] Flutter birth screen creates a companion through the Rust-backed store and restores it after restart. (UI and adapter implemented; next CI run pending)
-- [ ] Native Rust library builds on iOS/Android and other target platforms. (scaffold generated but not committed; platform builds pending)
+- [ ] Native Rust library builds on iOS/Android and other target platforms. (scaffold committed; actual platform builds pending)
 - [ ] Identity survives upgrade and model replacement. (planned)
 
 ## Learning and memory
