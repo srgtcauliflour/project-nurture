@@ -102,9 +102,10 @@ impl CompanionRepository {
             .map_err(|_| PersistenceError::ClockUnavailable)?
             .as_secs();
 
-        let transaction = self
-            .connection
-            .unchecked_transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let transaction = rusqlite::Transaction::new_unchecked(
+            &self.connection,
+            TransactionBehavior::Immediate,
+        )?;
 
         let insert = transaction.execute(
             "INSERT INTO companion (
