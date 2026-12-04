@@ -20,7 +20,7 @@ The pretrained foundation model has general prior knowledge. Owner-specific pers
 - [x] Database-level singleton constraint (singleton primary key constrained to 1).
 - [x] Persistent create/read/reset operations.
 - [x] Tests for empty state, birth, duplicate prevention, restart persistence, blank identity rejection and explicit reset.
-- [x] Application-service tests for empty first launch, generated ID birth, duplicate prevention, restart restoration and invalid names.
+- [ ] Application-service tests for empty first launch, generated ID birth, duplicate prevention, restart restoration and invalid names (implemented; awaiting CI execution).
 - [x] Flutter application shell and widget test.
 - [x] GitHub Actions: Rust formatting, unit tests and Clippy passed; Flutter dependency resolution, analysis and widget tests passed on the latest complete run (2026-12-04, commit dfcecd9).
 - [x] Product, architecture, implementation, memory, learning, voice, privacy and acceptance docs.
