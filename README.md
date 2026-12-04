@@ -25,16 +25,18 @@ A private, offline-first AI companion that grows through owner-directed educatio
 ## Repository status
 
 Implemented:
-- Rust workspace and platform-independent companion domain types.
+- Rust workspace with a platform-independent domain core and a UI-facing application service (`nurture-api`).
 - SQLite repository with schema migration, persistent companion identity and database-enforced single-companion constraint.
+- Application service for first-launch lookup and companion creation, with generated installation-local IDs and no destructive reset exposed to the UI.
 - Create, read and explicit reset operations.
 - Tests for empty installation, birth, one-companion enforcement, persistence across reopen and explicit reset.
+- Application-service tests for first launch, birth, duplicate prevention, restart restoration and invalid names.
 - Flutter application shell and widget test.
 - GitHub Actions checks for Rust formatting/tests/Clippy and Flutter analysis/widget tests.
 - Product, architecture, privacy, memory, learning, voice, acceptance and handoff documentation.
 
 Not yet implemented:
-- Generated Flutter/Rust bridge and app-level persistent birth flow.
+- Generated Flutter/Rust bridge and app-level persistent birth flow. The `nurture-api` service boundary is now ready to be wrapped.
 - Bundled language model, inference runtime and model qualification.
 - Offline ASR/TTS assets and runtime.
 - Full learning/memory ingestion pipeline and habitat experience.
