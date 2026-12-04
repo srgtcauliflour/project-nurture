@@ -6,3 +6,6 @@ license.workspace = true
 
 [dependencies]
 nurture-core = { path = "../nurture-core" }
+
+[dev-dependencies]
+tempfile = "3"
