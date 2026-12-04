@@ -5,6 +5,9 @@ Flutter is the presentation layer. A Rust domain core owns companion identity, m
     Flutter application (five platform targets)
              | flutter_rust_bridge (generated boundary, planned)
              v
+    Rust application API (nurture-api; implemented)
+             |
+             v
     Rust domain core
       identity / lifecycle / memory / learning / knowledge
       personality / curiosity / inference and speech contracts
@@ -22,7 +25,8 @@ The strict-offline domain core has no network path.
 - UI: Flutter/Dart — selected; native runner generation remains future work.
 - Domain core: Rust — selected; foundation and SQLite identity repository implemented.
 - SQLite: rusqlite with bundled SQLite — implemented for companion identity. Full schema migrations remain future work.
-- Dart/Rust bridge: flutter_rust_bridge 2.x — candidate, not integrated.
+- Application API: `nurture-api` — implemented first-launch lookup and create service; destructive reset is intentionally not exposed.
+- Dart/Rust bridge: flutter_rust_bridge 2.13.0 — selected integration target; generated bindings not yet integrated.
 - Local LLM: llama.cpp with GGUF — candidate, model not selected.
 - Semantic retrieval: local embeddings and vector index — pending benchmark.
 - Speech: sherpa-onnx first candidate; whisper.cpp ASR fallback — pending qualification.
