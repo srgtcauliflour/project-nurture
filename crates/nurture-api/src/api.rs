@@ -48,8 +48,7 @@ impl From<Companion> for CompanionDto {
 
 /// Opens the installation-local SQLite store. Call once during application startup.
 pub fn initialise_store(database_path: String) -> Result<(), String> {
-    let service =
-        CompanionService::open(database_path).map_err(|error| error.to_string())?;
+    let service = CompanionService::open(database_path).map_err(|error| error.to_string())?;
     let mut slot = service_slot()
         .lock()
         .map_err(|_| "companion service lock is unavailable".to_owned())?;
