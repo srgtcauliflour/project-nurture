@@ -1,0 +1,8 @@
+[package]
+name = "nurture-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+nurture-core = { path = "../nurture-core" }
