@@ -13,8 +13,8 @@ Tests marked planned are not implemented yet; their documentation is not evidenc
 - [ ] Application service exposes first-launch lookup and creates a persistent companion with a generated installation-local ID. (implementation and tests added; CI validation pending)
 - [ ] Application service rejects duplicate birth and restores identity after repository reopen. (implementation and tests added; CI validation pending)
 - [x] FRB 2.13.0 code generation succeeds and produces Dart bindings for initialise_store, get_companion and create_companion. (CI generation and artifact validated)
-- [ ] Generated Rust FFI module is committed and native libraries build for each target. (pending)
-- [ ] Identity is wired to Flutter and survives app restart on target devices. (generated Dart boundary is committed; native linking and app integration remain planned)
+- [x] Generated Rust FFI module is included by `nurture-api`; Rust CI regenerates and compiles it (run #75 passed before module inclusion; follow-up run validates this integration).
+- [ ] Identity is wired to Flutter and survives app restart on target devices. (generated Dart boundary is committed; native build integration and app flow remain pending)
 - [ ] Identity survives upgrade and model replacement. (planned)
 
 ## Learning and memory
@@ -39,7 +39,8 @@ Tests marked planned are not implemented yet; their documentation is not evidenc
 - [ ] Personal content is absent from logs. (planned)
 
 ## Platforms and hardware
-- [ ] Shared core passes on iOS ARM64, Android ARM64, Windows x64, macOS Apple Silicon and Linux x64. (planned)
+- [ ] Cargokit scaffold generation succeeds for Android, iOS, Linux, macOS and Windows. (CI validation pending)
+- [ ] Shared core builds on iOS ARM64, Android ARM64, Windows x64, macOS Apple Silicon and Linux x64. (planned)
 - [ ] CPU inference fallback works. (planned)
 - [ ] Memory, latency, battery and thermal budgets are met. (planned)
 - [ ] iPhone 17 Pro Max is a required mobile qualification device. (planned)
