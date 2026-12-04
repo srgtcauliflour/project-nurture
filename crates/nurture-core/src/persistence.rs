@@ -19,7 +19,9 @@ impl std::fmt::Display for PersistenceError {
             Self::Database(error) => write!(formatter, "database error: {error}"),
             Self::EmptyId => write!(formatter, "companion ID cannot be empty"),
             Self::EmptyName => write!(formatter, "companion name cannot be empty"),
-            Self::CompanionAlreadyExists => write!(formatter, "this installation already has a companion"),
+            Self::CompanionAlreadyExists => {
+                write!(formatter, "this installation already has a companion")
+            }
             Self::ClockUnavailable => write!(formatter, "system clock is before the Unix epoch"),
             Self::InvalidStoredValue(value) => write!(formatter, "invalid stored value: {value}"),
         }
@@ -230,8 +232,14 @@ mod tests {
     #[test]
     fn blank_identity_fields_are_rejected_without_writing() {
         let repository = CompanionRepository::in_memory().unwrap();
-        assert!(matches!(repository.create(" ", "Name"), Err(PersistenceError::EmptyId)));
-        assert!(matches!(repository.create("id", " "), Err(PersistenceError::EmptyName)));
+        assert!(matches!(
+            repository.create(" ", "Name"),
+            Err(PersistenceError::EmptyId)
+        ));
+        assert!(matches!(
+            repository.create("id", " "),
+            Err(PersistenceError::EmptyName)
+        ));
         assert!(repository.get().unwrap().is_none());
     }
 }
