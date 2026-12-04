@@ -3,12 +3,15 @@
 Tests marked planned are not implemented yet; their documentation is not evidence of completion.
 
 ## Birth and identity
-- [ ] First launch with networking disabled. (planned)
 - [x] Empty installation has no companion or personal memories. (Rust unit test)
 - [x] Birth creates one infant with zeroed development. (Rust unit test)
-- [x] Second active companion is rejected. (Rust unit test)
-- [x] Blank identity fields are rejected. (Rust unit test)
-- [ ] Identity survives restart, upgrade and model replacement. (planned; durable storage absent)
+- [x] Second companion is rejected by the in-memory domain guard. (Rust unit test)
+- [x] Database enforces one companion using a singleton primary-key constraint. (SQLite repository test)
+- [x] Companion identity survives repository close and reopen. (SQLite file-backed test)
+- [x] Blank identity fields are rejected without writing a row. (SQLite repository test)
+- [x] Explicit reset removes the current companion and permits replacement. (SQLite repository test; UI confirmation still required)
+- [ ] Identity is wired to Flutter and survives app restart on target devices. (planned)
+- [ ] Identity survives upgrade and model replacement. (planned)
 
 ## Learning and memory
 - [ ] Local text/PDF import with provenance. (planned)
