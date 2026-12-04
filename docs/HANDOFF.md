@@ -1,6 +1,6 @@
 # Project Nurture — AI Handoff
 
-Last updated: 2026-12-04. Repository: https://github.com/srgtcauliflour/project-nurture. Current milestone: M1 — persistent companion birth and Flutter/Rust integration.
+Last updated: 2026-12-04. Repository: https://github.com/srgtcauliflour/project-nurture. Current milestone: M1 — persistent companion birth and Flutter/Rust native integration.
 
 ## Locked decisions
 
@@ -16,22 +16,23 @@ The pretrained foundation model has general prior knowledge. Owner-specific pers
 - [x] Rust workspace and nurture-core domain foundation.
 - [x] SQLite-backed CompanionRepository with schema migration version 1 and database-enforced single-companion identity.
 - [x] `nurture-api` application service and Flutter Rust Bridge functions for store initialisation, lookup and birth.
-- [x] Generated Dart bindings committed under `apps/nurture_app/lib/src/rust/`.
-- [x] Rust application-service tests for first launch, birth, duplicate prevention, restart restoration and invalid names (run #82 passed).
-- [x] Flutter birth screen, companion home screen and injectable `CompanionStore` boundary.
-- [x] Rust-backed Flutter store adapter using the application-support directory and local SQLite database path.
-- [x] Widget tests for first launch, birth, restored identity and blank-name prevention; the missing Material UI test import was fixed after run #83. Run #85 passed analysis but found a short-screen overflow in the birth layout and the test did not scroll the button into view; both are fixed in the current commit (validation pending).
-- [x] CI generates Cargokit integration and bridge sources; run #87 validated all five platform outputs and the sync job committed them.
-- [x] Verify birth-flow widget tests and app analysis on CI (run #87 Flutter job passed; all four widget tests green).
-- [x] Commit generated Cargokit plugin, platform runners, generated Rust FFI and Cargo.lock (sync commit c9f820e).
-- [ ] Verify native Rust library builds on iOS/Android through the new native-build CI job (first run pending).
-- [ ] Verify the complete birth flow on a physical iPhone and produce a signed IPA. CI now produces unsigned iOS device output; signing and device validation remain pending.
+- [x] Generated Dart bindings and Rust FFI committed.
+- [x] Rust application-service tests for first launch, birth, duplicate prevention, restart restoration and invalid names.
+- [x] Flutter birth screen, companion home screen, Rust-backed local store adapter and injectable `CompanionStore` boundary.
+- [x] Widget tests for first launch, birth, restored identity and blank-name prevention; run #89 passed Flutter analysis and widget tests.
+- [x] Cargokit integration and platform runners committed for Android, iOS, Linux, macOS and Windows.
+- [x] Cargo.lock committed and generated native integration synchronised by CI.
+- [x] Run #89 passed Rust formatting, tests, Clippy, Flutter analysis and widget tests.
+- [x] Run #90 Android ARM64 APK build command completed successfully.
+- [ ] Native Rust library artifact packaging verified on Android and iOS. Run #90 iOS simulator build failed because Cargokit looked for a hyphenated library filename, while Cargo emits the underscore-normalised Rust library filename.
+- [ ] Validate the Cargokit filename-normalization fix with Dart unit tests and fresh iOS/Android builds.
+- [ ] Verify the complete birth flow on a physical iPhone and produce a signed IPA.
 - [ ] Bundled model and local inference.
 - [ ] Offline speech assets/runtime.
 
 ## Architecture
 
-Flutter UI → injectable Dart CompanionStore → flutter_rust_bridge 2.13.0 → `nurture-api` → Rust domain core → SQLite local storage. The app writes its database under the OS application-support directory. No networking, model inference or UI dependencies belong in the domain core. Model and speech engines remain replaceable. Model weights and voice data require independent licence audits.
+Flutter UI → injectable Dart CompanionStore → flutter_rust_bridge 2.13.0 → `nurture-api` → Rust domain core → SQLite local storage. The app writes its database under the OS application-support directory. Cargokit builds the Rust crate for native targets. No networking, model inference or UI dependencies belong in the domain core. Model and speech engines remain replaceable. Model weights and voice data require independent licence audits.
 
 ## Persistence contract
 
@@ -39,17 +40,28 @@ The SQLite companion table has a singleton primary key with CHECK(singleton = 1)
 
 The current schema stores identity, birth timestamp, lifecycle stage and initial development counters. It does not yet store memories, conversation history, personality, imported sources or visual evolution.
 
+## Native build integration and Cargokit
+
+The Flutter Rust Bridge integration vendors Cargokit under `apps/nurture_app/rust_builder/cargokit`. Its build tool parses Cargo package names and uses them to find platform library artifacts. Cargo preserves the package selector (for example, `nurture-api`) but normalises the produced Rust library filename to `libnurture_api.a` / `libnurture_api.so`. Cargokit previously used the package selector unchanged when looking up files, causing the iOS simulator build to fail with “Unable to find bundle for dynamic library”. The fix adds a separate `CrateInfo.libraryName` (hyphens converted to underscores), keeps `packageName` unchanged for `cargo -p`, and uses `libraryName` for artifact discovery. Dart regression tests cover both hyphenated and already-normalised package names.
+
 ## CI
 
-Workflow: .github/workflows/ci.yml. Rust checks: cargo fmt --all -- --check, cargo generate-lockfile, cargo test --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings. Flutter checks: generate platform runners, FRB/Cargokit integration and code generation, pub get, analyze --fatal-infos and widget tests. After both jobs pass on a push to main, the sync job commits generated build integration, Rust FFI and Cargo.lock, then dispatches a clean verification run.
+Workflow: `.github/workflows/ci.yml`.
 
-Run #82 passed the baseline. Runs #83–86 exposed and resolved the missing UI test import, platform generation ordering, compact-screen overflow and birth-button interaction. Run #87 passed both Rust and Flutter jobs, including all four widget tests; the sync job committed generated native scaffolding, Rust FFI and Cargo.lock (commit c9f820e). Run #88 is the clean follow-up verification: Flutter analysis and tests passed; the Rust job is still running its redundant codegen step. The workflow is being simplified so bridge generation happens once in Flutter and Rust checks compile the committed FFI directly.
+- Rust: `cargo fmt --all -- --check`, `cargo generate-lockfile`, `cargo test --workspace --locked`, `cargo clippy --workspace --all-targets --locked -- -D warnings`.
+- Flutter: FRB/Cargokit integration, generated platform runners, Dart bridge generation, `flutter pub get`, `flutter analyze --fatal-infos`, `flutter test`.
+- Cargokit: Dart unit tests for Cargo package name vs Rust library artifact filename.
+- Native: Android ARM64 debug APK, iOS simulator app, unsigned iOS device app.
+- Sync: after Rust and Flutter checks pass on main, generated scaffold, Rust FFI and Cargo.lock are committed and a clean verification run is dispatched.
+
+Run #89 passed: https://github.com/srgtcauliflour/project-nurture/actions/runs/47326305456.
+Run #90: Rust and Flutter jobs passed; Android ARM64 APK job passed; iOS simulator build failed during Cargokit artifact lookup. Failure details were retrieved from the workflow logs. The underlying naming mismatch is now patched in the vendored build tool; regression tests and a new native build run must pass before marking native library integration complete.
 
 ## Risks and gaps
 
 1. No foundation model selected; benchmark and verify redistribution rights first.
-2. Generated platform runners and Cargokit integration are not yet checked in; the new CI sync job will commit them after successful checks.
-3. Rust-backed app startup and birth UI are implemented but not yet validated on a physical device.
+2. Native Rust artifact packaging is not fully verified until iOS/Android builds pass after the filename fix.
+3. Rust-backed app startup and birth UI are not yet validated on a physical device.
 4. Full source-backed memory schema and learning pipeline are M2.
 5. sherpa-onnx and llama.cpp are candidates, not integrated dependencies.
 6. Native dependency versions require cross-platform validation before pinning.
@@ -57,11 +69,11 @@ Run #82 passed the baseline. Runs #83–86 exposed and resolved the missing UI t
 
 ## Next actions
 
-1. Verify that Cargokit integration followed by platform runner generation resolves the local plugin and that the birth-flow widget tests pass in CI.
-2. Allow the post-check sync job to commit generated native scaffolding, Rust FFI and Cargo.lock; verify the clean follow-up run.
-3. Build iOS simulator and Android debug targets, then validate first-launch birth and restart restoration.
-4. Produce and test a signed IPA on the iPhone 17 Pro Max.
-5. Benchmark bundled model candidates on the iPhone 17 Pro Max and a 16 GB CPU desktop; record licence evidence.
+1. Run Cargokit unit tests for hyphen-to-underscore library naming.
+2. Re-run Android ARM64 and iOS simulator/device native builds; inspect produced artifacts.
+3. Validate first-launch birth and restart restoration on a physical iPhone and produce a signed IPA.
+4. Benchmark bundled model candidates on the iPhone 17 Pro Max and a 16 GB CPU desktop; record licence evidence.
+5. Begin M2 source-backed memory/learning schema and ingestion pipeline after M1 native integration is stable.
 
 ## Working rules
 

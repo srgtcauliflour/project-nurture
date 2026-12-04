@@ -41,7 +41,8 @@ Tests marked planned are not implemented yet; their documentation is not evidenc
 - [ ] Personal content is absent from logs. (planned)
 
 ## Platforms and hardware
-- [ ] Native Rust library builds on iOS ARM64 and Android ARM64. (native CI jobs added; first run pending)
+- [ ] Native Rust library builds and is packaged on iOS ARM64 and Android ARM64. (run #90 Android APK command passed; iOS simulator build found Cargokit artifact lookup issue; normalization fix and regression test pending)
+- [ ] Cargokit normalises hyphenated Cargo package names to Rust library artifact names. (regression tests added; CI validation pending)
 - [ ] Native Rust library builds on Windows x64, macOS Apple Silicon and Linux x64. (planned)
 - [ ] CPU inference fallback works. (planned)
 - [ ] Memory, latency, battery and thermal budgets are met. (planned)

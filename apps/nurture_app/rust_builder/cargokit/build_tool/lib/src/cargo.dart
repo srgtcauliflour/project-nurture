@@ -23,9 +23,14 @@ class ManifestException {
 }
 
 class CrateInfo {
-  CrateInfo({required this.packageName});
+  CrateInfo({required this.packageName})
+      : libraryName = packageName.replaceAll('-', '_');
 
+  /// Cargo package selector, which may contain hyphens.
   final String packageName;
+
+  /// Rust library artifact name. Cargo normalises hyphens to underscores.
+  final String libraryName;
 
   static CrateInfo parseManifest(String manifest, {final String? fileName}) {
     final toml = TomlDocument.parse(manifest);

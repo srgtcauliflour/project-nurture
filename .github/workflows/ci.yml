@@ -68,6 +68,9 @@ jobs:
         run: flutter analyze --fatal-infos
       - working-directory: apps/nurture_app
         run: flutter test
+      - name: Test Cargokit library artifact naming
+        working-directory: apps/nurture_app/rust_builder/cargokit/build_tool
+        run: dart pub get && dart test
       - uses: actions/upload-artifact@v4
         with:
           name: nurture-rust-integration-scaffold

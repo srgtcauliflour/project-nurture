@@ -2,7 +2,7 @@
 
 A private, offline-first AI companion that grows through owner-directed education, persistent memory, voice interaction and adaptive visual development.
 
-> **Status:** M0 is complete. M1 now has a Rust SQLite identity store, a Flutter/Rust bridge and a first-launch companion birth flow. M1 now includes the persistent Rust identity store, Flutter/Rust bridge, first-launch birth flow, and checked-in Cargokit/native runner scaffolding for all five platforms. Run #87 passed Rust and Flutter validation, including all four birth-flow widget tests, and the post-check sync committed the generated platform projects, Cargokit plugin, Rust FFI and Cargo.lock. Run #88 is verifying the checked-in outputs; its Flutter job passed. The Rust workflow is being simplified to compile the committed FFI directly instead of running a duplicate bridge generator. No model weights are included; model selection remains gated on device benchmarks and redistribution-licence review.
+> **Status:** M0 is complete. M1 has a Rust SQLite identity store, Flutter/Rust bridge, first-launch birth flow and committed Cargokit/native runner scaffolding for all five platforms. Run #89 passed Rust and Flutter validation. Run #90 passed Rust, Flutter and Android ARM64 APK compilation, but the iOS simulator build exposed a Cargokit artifact lookup failure. Investigation found that Cargo package names may contain hyphens while emitted Rust library filenames use underscores; Cargokit was looking for the unnormalised filename. A targeted fix and regression tests are now being added. No model weights are included; model selection remains gated on device benchmarks and redistribution-licence review.
 
 ## Product commitments
 
@@ -35,7 +35,7 @@ Implemented:
 - Product, architecture, privacy, memory, learning, voice, acceptance and handoff documentation.
 
 In progress:
-- Native Android ARM64 APK and iOS simulator/device compilation are now part of CI; the first native build run is pending.
+- Native Android/iOS builds are in CI. Android APK compilation passed in run #90; iOS simulator compilation exposed and is being fixed for a Cargokit library artifact-name mismatch.
 
 Not yet implemented:
 - Signed IPA packaging and physical-device validation.
@@ -76,7 +76,7 @@ flutter analyze --fatal-infos
 flutter test
 ~~~
 
-CI performs this integration and, after Flutter and Rust validation pass, commits generated Cargokit, platform runner, Rust FFI and Cargo.lock changes to `main`. The commit triggers a clean follow-up CI run. Bridge generation runs once in the Flutter job; the Rust job compiles the checked-in generated FFI directly. Native build jobs then compile an Android ARM64 debug APK, an iOS simulator app and an unsigned iOS device app using the Xcode 27 runner.
+CI performs this integration and, after Flutter and Rust validation pass, commits generated Cargokit, platform runner, Rust FFI and Cargo.lock changes to `main`. The commit triggers a clean follow-up CI run. Bridge generation runs once in the Flutter job; the Rust job compiles the checked-in generated FFI directly. Native build jobs compile an Android ARM64 debug APK, an iOS simulator app and an unsigned iOS device app using the Xcode 27 runner. Cargokit artifact-name normalization is covered by dedicated Dart unit tests.
 
 The app opens the installation-local SQLite store through Rust, displays the birth flow when no companion exists, and restores an existing companion on later launches. It intentionally does not pretend that inference, speech or the companion habitat are implemented yet.
 
