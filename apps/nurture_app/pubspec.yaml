@@ -10,6 +10,8 @@ dependencies:
     sdk: flutter
   flutter_rust_bridge: ^2.13.0
   material_ui: ^1.12.0
+  nurture_api:
+    path: rust_builder
   path_provider: ^2.1.5
 dev_dependencies:
   flutter_test:

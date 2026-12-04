@@ -2,7 +2,7 @@
 
 A private, offline-first AI companion that grows through owner-directed education, persistent memory, voice interaction and adaptive visual development.
 
-> **Status:** M0 is complete. M1 is underway. The Rust core now has a SQLite-backed companion repository with database-enforced single-companion identity. Rust formatting, tests and Clippy passed in the latest bridge run. Flutter binding generation and dependency resolution passed; Flutter analysis then caught a Flutter 3.50 Material-library deprecation, which has now been migrated to the standalone `material_ui` package. The corrected bridge run #75 passed both Rust and Flutter jobs, including code generation, analysis and widget tests. No model weights are included yet; model selection is gated on device benchmarks and redistribution-licence review.
+> **Status:** M0 is complete. M1 now has a Rust SQLite identity store, a Flutter/Rust bridge and a first-launch companion birth flow. GitHub Actions run #82 passed Rust formatting, tests, Clippy, bridge generation, five-platform Cargokit scaffolding, Flutter analysis and widget tests for the pre-birth-flow baseline. The new birth-flow implementation is awaiting its next CI run. No model weights are included; model selection remains gated on device benchmarks and redistribution-licence review.
 
 ## Product commitments
 
@@ -28,16 +28,15 @@ Implemented:
 - Rust workspace with a platform-independent domain core and a UI-facing application service (`nurture-api`).
 - SQLite repository with schema migration, persistent companion identity and database-enforced single-companion constraint.
 - Application service for first-launch lookup and companion creation, with generated installation-local IDs and no destructive reset exposed to the UI.
-- Flutter Rust Bridge API module with local-store initialisation, companion lookup and companion creation; generated Dart bindings are committed under `apps/nurture_app/lib/src/rust/` and regenerated in CI.
-- Create, read and explicit reset operations.
+- Flutter Rust Bridge API module with local-store initialisation, companion lookup and companion creation; generated Dart bindings are committed under `apps/nurture_app/lib/src/rust/`.
+- Flutter birth flow, local-store adapter and companion home screen; UI tests use an injected fake store so they do not require native libraries.
 - Tests for empty installation, birth, one-companion enforcement, persistence across reopen and explicit reset.
-- Application-service tests for first launch, birth, duplicate prevention, restart restoration and invalid names.
-- Flutter application shell and widget test.
 - GitHub Actions checks for Rust formatting/tests/Clippy and Flutter analysis/widget tests.
 - Product, architecture, privacy, memory, learning, voice, acceptance and handoff documentation.
 
 Not yet implemented:
-- App-level persistent birth flow and native Rust library integration. Generated Dart bindings are committed. The Rust crate now includes the generated FFI module and CI regenerates it before compilation; CI is being extended to scaffold Cargokit builds for all five targets.
+- Committed native Cargokit scaffold and platform runner projects. CI currently generates and archives the five-platform Cargokit scaffold before Flutter dependency resolution.
+- Verified iOS/Android/device builds and signed IPA packaging.
 - Bundled language model, inference runtime and model qualification.
 - Offline ASR/TTS assets and runtime.
 - Full learning/memory ingestion pipeline and habitat experience.
@@ -64,18 +63,19 @@ cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 ~~~
 
-Flutter application:
+Flutter application (generate the local Rust plugin scaffold before resolving dependencies):
 
 ~~~sh
 cd apps/nurture_app
+flutter_rust_bridge_codegen integrate --rust-crate-name nurture_api --rust-crate-dir ../../crates/nurture-api --platforms android,ios,linux,macos,windows --no-write-lib --no-integration-test --skip-fvm-install
 flutter pub get
 flutter analyze --fatal-infos
 flutter test
 ~~~
 
-The CI workflow regenerates and validates the Rust dependency lockfile before running locked tests; the lockfile remains a CI artifact and is not yet committed. CI regenerates the Rust FFI module, compiles and tests it, and is now checking Cargokit integration scaffolding for iOS, Android, Windows, macOS and Linux.
+The CI workflow performs the same bridge integration and binding generation. Its generated scaffold is currently archived as a workflow artifact; committing it is the next native-integration task.
 
-The app shell intentionally does not pretend that inference, speech or the companion habitat are implemented yet. Those arrive in staged milestones.
+The app shell now opens the installation-local SQLite store through Rust, displays the birth flow when no companion exists, and restores an existing companion on later launches. It intentionally does not pretend that inference, speech or the companion habitat are implemented yet.
 
 ## Model and asset policy
 

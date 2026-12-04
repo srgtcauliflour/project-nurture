@@ -10,11 +10,13 @@ Tests marked planned are not implemented yet; their documentation is not evidenc
 - [x] Companion identity survives repository close and reopen. (SQLite file-backed test)
 - [x] Blank identity fields are rejected without writing a row. (SQLite repository test)
 - [x] Explicit reset removes the current companion and permits replacement. (SQLite repository test; UI confirmation still required)
-- [ ] Application service exposes first-launch lookup and creates a persistent companion with a generated installation-local ID. (implementation and tests added; CI validation pending)
-- [ ] Application service rejects duplicate birth and restores identity after repository reopen. (implementation and tests added; CI validation pending)
-- [x] FRB 2.13.0 code generation succeeds and produces Dart bindings for initialise_store, get_companion and create_companion. (CI generation and artifact validated)
-- [x] Generated Rust FFI module is included by `nurture-api`; Rust CI regenerates and compiles it (run #75 passed before module inclusion; follow-up run validates this integration).
-- [ ] Identity is wired to Flutter and survives app restart on target devices. (generated Dart boundary is committed; native build integration and app flow remain pending)
+- [x] Application service exposes first-launch lookup and creates a persistent companion with a generated installation-local ID. (Rust service tests; run #82)
+- [x] Application service rejects duplicate birth and restores identity after repository reopen. (Rust service tests; run #82)
+- [x] FRB 2.13.0 code generation succeeds and produces Dart bindings for initialise_store, get_companion and create_companion. (CI generation; run #82)
+- [x] Generated Rust FFI module is included by `nurture-api`; Rust CI regenerates and compiles it. (run #82)
+- [x] Cargokit integration scaffold generates for Android, iOS, Linux, macOS and Windows. (CI artifact; run #82)
+- [ ] Flutter birth screen creates a companion through the Rust-backed store and restores it after restart. (UI and adapter implemented; next CI run pending)
+- [ ] Native Rust library builds on iOS/Android and other target platforms. (scaffold generated but not committed; platform builds pending)
 - [ ] Identity survives upgrade and model replacement. (planned)
 
 ## Learning and memory
@@ -39,7 +41,6 @@ Tests marked planned are not implemented yet; their documentation is not evidenc
 - [ ] Personal content is absent from logs. (planned)
 
 ## Platforms and hardware
-- [ ] Cargokit scaffold generation succeeds for Android, iOS, Linux, macOS and Windows. (CI validation pending)
 - [ ] Shared core builds on iOS ARM64, Android ARM64, Windows x64, macOS Apple Silicon and Linux x64. (planned)
 - [ ] CPU inference fallback works. (planned)
 - [ ] Memory, latency, battery and thermal budgets are met. (planned)
