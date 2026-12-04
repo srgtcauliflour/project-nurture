@@ -22,12 +22,14 @@ The pretrained foundation model has general prior knowledge. Owner-specific pers
 - [x] Tests for empty state, birth, duplicate prevention, restart persistence, blank identity rejection and explicit reset.
 - [ ] Application-service tests for empty first launch, generated ID birth, duplicate prevention, restart restoration and invalid names (implemented; awaiting CI execution).
 - [x] Flutter application shell and widget test.
-- [x] GitHub Actions: Rust formatting, unit tests and Clippy passed; Flutter dependency resolution, analysis and widget tests passed on the latest complete run (2026-12-04, commit dfcecd9).
+- [x] GitHub Actions: Rust formatting, unit tests and Clippy passed on bridge run #64; Flutter code generation and dependency resolution passed. Flutter analysis failed only on the Flutter 3.50 deprecation of `package:flutter/material.dart`; the app is now migrated to `material_ui`, and the corrected run is pending.
 - [x] Product, architecture, implementation, memory, learning, voice, privacy and acceptance docs.
 - [ ] Commit the generated Cargo.lock to the repository. CI currently generates it and runs locked checks; the lockfile is available as the cargo-lockfile artifact.
 - [x] Flutter-facing Rust bridge API functions added in `crates/nurture-api/src/api.rs` for store initialisation, lookup and birth.
 - [x] Flutter shell now uses the standard Flutter Material library; removed the unused third-party UI package.
-- [ ] Generated Dart bindings and app-level persistent birth flow (CI generation step added; pending validation). The first bridge CI attempt exposed one rustfmt-only formatting failure, corrected in the latest commit.
+- [x] Generated Dart bindings committed under `apps/nurture_app/lib/src/rust/` (FRB 2.13.0); CI generation produced the matching bindings artifact.
+- [x] Flutter Material UI migrated to standalone `material_ui` 1.12.0 after Flutter 3.50 made the in-SDK Material library deprecated.
+- [ ] Generated Rust FFI module, native library integration and app-level persistent birth flow. CI now archives `crates/nurture-api/src/frb_generated.rs` for review; platform linking remains unimplemented.
 - [ ] Bundled model and local inference.
 - [ ] Offline speech assets/runtime.
 
@@ -45,7 +47,7 @@ The current schema stores identity, birth timestamp, lifecycle stage and initial
 
 Workflow: .github/workflows/ci.yml. Rust checks: cargo fmt --all -- --check, cargo generate-lockfile, cargo test --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings. Flutter checks: pub get, analyze --fatal-infos and test in apps/nurture_app.
 
-The latest complete run passed all Rust and Flutter jobs. Workflow link: https://github.com/srgtcauliflour/project-nurture/actions/runs/47313947530.
+Bridge run #64: Rust job passed; Flutter code generation and pub get passed, then analysis failed on the now-fixed Material import deprecation. Workflow link: https://github.com/srgtcauliflour/project-nurture/actions/runs/47318214922. The post-migration run is pending.
 
 ## Risks and gaps
 
@@ -59,10 +61,10 @@ The latest complete run passed all Rust and Flutter jobs. Workflow link: https:/
 
 ## Next actions
 
-1. Validate the new bridge codegen CI step and correct any Rust/FRB generator errors.
-2. Retrieve and commit generated Dart bindings; add the FRB runtime dependency and platform-native build integration.
-3. Build a first-launch birth screen backed by the local SQLite store and test restoration after restart.
-4. Generate all five Flutter platform runners and validate builds.
+1. Validate the Material UI migration with a fresh full CI run.
+2. Retrieve and commit the generated Rust FFI module from the new CI artifact, then establish reproducible native library builds.
+3. Add the Flutter startup repository adapter and first-launch birth screen backed by the local SQLite store; test restart restoration and duplicate prevention.
+4. Generate all five Flutter platform runners and validate native builds.
 5. Commit the complete generated Cargo.lock from a clean workspace resolution.
 6. Benchmark bundled model candidates on iPhone 17 Pro Max and a 16 GB CPU desktop; record licence evidence.
 
