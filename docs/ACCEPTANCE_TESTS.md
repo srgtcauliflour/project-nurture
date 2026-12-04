@@ -10,6 +10,8 @@ Tests marked planned are not implemented yet; their documentation is not evidenc
 - [x] Companion identity survives repository close and reopen. (SQLite file-backed test)
 - [x] Blank identity fields are rejected without writing a row. (SQLite repository test)
 - [x] Explicit reset removes the current companion and permits replacement. (SQLite repository test; UI confirmation still required)
+- [x] Application service exposes first-launch lookup and creates a persistent companion with a generated installation-local ID. (Rust service tests)
+- [x] Application service rejects duplicate birth and restores identity after repository reopen. (Rust service tests)
 - [ ] Identity is wired to Flutter and survives app restart on target devices. (planned)
 - [ ] Identity survives upgrade and model replacement. (planned)
 
