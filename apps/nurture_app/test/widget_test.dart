@@ -42,6 +42,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'Moss');
+    await tester.ensureVisible(find.text('Begin their life'));
     await tester.tap(find.text('Begin their life'));
     await tester.pumpAndSettle();
 

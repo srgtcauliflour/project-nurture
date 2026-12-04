@@ -86,6 +86,7 @@ jobs:
         with:
           name: nurture-rust-integration-scaffold
           path: |
+            apps/nurture_app/.metadata
             apps/nurture_app/rust_builder/
             apps/nurture_app/android/
             apps/nurture_app/ios/
@@ -96,6 +97,7 @@ jobs:
             apps/nurture_app/pubspec.lock
             apps/nurture_app/lib/src/rust/
           if-no-files-found: warn
+          include-hidden-files: true
 
   sync-generated:
     name: Commit generated native integration

@@ -20,7 +20,7 @@ The pretrained foundation model has general prior knowledge. Owner-specific pers
 - [x] Rust application-service tests for first launch, birth, duplicate prevention, restart restoration and invalid names (run #82 passed).
 - [x] Flutter birth screen, companion home screen and injectable `CompanionStore` boundary.
 - [x] Rust-backed Flutter store adapter using the application-support directory and local SQLite database path.
-- [x] Widget tests for first launch, birth, restored identity and blank-name prevention; the missing Material UI test import was fixed after run #83 analyzer feedback (validation pending).
+- [x] Widget tests for first launch, birth, restored identity and blank-name prevention; the missing Material UI test import was fixed after run #83. Run #85 passed analysis but found a short-screen overflow in the birth layout and the test did not scroll the button into view; both are fixed in the current commit (validation pending).
 - [x] CI generates Cargokit integration and bridge sources; run #82 validated all five platform integration outputs.
 - [ ] Verify the updated birth-flow widget tests and app analysis on CI.
 - [ ] Commit generated Cargokit plugin, platform runners, generated Rust FFI and Cargo.lock. A post-check sync job has been added to do this automatically on successful pushes to main.
@@ -43,7 +43,7 @@ The current schema stores identity, birth timestamp, lifecycle stage and initial
 
 Workflow: .github/workflows/ci.yml. Rust checks: cargo fmt --all -- --check, cargo generate-lockfile, cargo test --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings. Flutter checks: generate platform runners, FRB/Cargokit integration and code generation, pub get, analyze --fatal-infos and widget tests. After both jobs pass on a push to main, the sync job commits generated build integration, Rust FFI and Cargo.lock, then dispatches a clean verification run.
 
-Run #82 passed the full baseline: https://github.com/srgtcauliflour/project-nurture/actions/runs/47322101919. Run #83 passed Rust but found the missing UI test import. Run #84 then exposed an ordering issue: Flutter runner generation invokes dependency resolution before the local Cargokit package exists. The workflow now integrates Cargokit before generating platform runners. Do not claim the new UI tests passed until a later run is green.
+Run #82 passed the full baseline: https://github.com/srgtcauliflour/project-nurture/actions/runs/47322101919. Run #83 passed Rust but found the missing UI test import. Run #84 exposed an ordering issue: Flutter runner generation invokes dependency resolution before the local Cargokit package exists. Run #85 verified the corrected integration-before-runner order and passed Flutter analysis, but widget tests found a short-screen overflow and a tap that could not reach the off-screen birth button. The scrollable layout and test scroll are fixed in the current commit. Do not claim the updated widget tests passed until a later run is green.
 
 ## Risks and gaps
 

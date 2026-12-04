@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'src/companion_store.dart';
@@ -156,76 +158,89 @@ class _BirthScreenState extends State<BirthScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Project Nurture')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.spa_rounded, size: 76),
-                const SizedBox(height: 24),
-                Text(
-                  'Meet your new companion',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Every great story starts somewhere. Give your companion '
-                  'a name. Their personal memories will begin empty, and '
-                  'they will grow through what you choose to teach them.',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 28),
-                TextField(
-                  controller: _nameController,
-                  maxLength: 32,
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.done,
-                  onChanged: (_) => setState(() {}),
-                  onSubmitted: (_) {
-                    if (canCreate && !widget.isCreating) {
-                      widget.onBirth(_nameController.text.trim());
-                    }
-                  },
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: 'Companion name',
-                    hintText: 'e.g. Moss',
+      body: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.spa_rounded, size: 76),
+                      const SizedBox(height: 24),
+                      Text(
+                        'Meet your new companion',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Every great story starts somewhere. Give your companion '
+                        'a name. Their personal memories will begin empty, and '
+                        'they will grow through what you choose to teach them.',
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 28),
+                      TextField(
+                        controller: _nameController,
+                        maxLength: 32,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.done,
+                        onChanged: (_) => setState(() {}),
+                        onSubmitted: (_) {
+                          if (canCreate && !widget.isCreating) {
+                            unawaited(
+                              widget.onBirth(_nameController.text.trim()),
+                            );
+                          }
+                        },
+                        decoration: const InputDecoration(
+                          border: OutlineInputBorder(),
+                          labelText: 'Companion name',
+                          hintText: 'e.g. Moss',
+                        ),
+                      ),
+                      if (widget.error != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          widget.error!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: canCreate && !widget.isCreating
+                            ? () => widget.onBirth(_nameController.text.trim())
+                            : null,
+                        child: widget.isCreating
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Begin their life'),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Your companion stays on this device. Nothing is sent '
+                        'anywhere as part of birth.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                   ),
                 ),
-                if (widget.error != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    widget.error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: canCreate && !widget.isCreating
-                      ? () => widget.onBirth(_nameController.text.trim())
-                      : null,
-                  child: widget.isCreating
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Begin their life'),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Your companion stays on this device. Nothing is sent '
-                  'anywhere as part of birth.',
-                  textAlign: TextAlign.center,
-                ),
-              ],
+              ),
             ),
           ),
         ),

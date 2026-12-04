@@ -2,7 +2,7 @@
 
 A private, offline-first AI companion that grows through owner-directed education, persistent memory, voice interaction and adaptive visual development.
 
-> **Status:** M0 is complete. M1 now has a Rust SQLite identity store, a Flutter/Rust bridge and a first-launch companion birth flow. Run #82 passed the complete pre-birth-flow Rust and Flutter pipeline. Run #83 caught a missing UI-package import in the new widget tests; the import is fixed here. The workflow now generates all five Flutter platform runners, integrates Cargokit, and commits the generated native scaffold, Rust FFI source and Cargo.lock after successful checks. No model weights are included; model selection remains gated on device benchmarks and redistribution-licence review.
+> **Status:** M0 is complete. M1 now has a Rust SQLite identity store, a Flutter/Rust bridge and a first-launch companion birth flow. Run #82 passed the complete pre-birth-flow Rust and Flutter pipeline. Run #83 caught a missing UI-package import; run #85 confirmed analysis was clean and exposed a short-screen layout overflow in the birth screen tests. The birth screen is now scrollable on compact displays, and the test scrolls the birth action into view. The workflow generates all five Flutter platform runners, integrates Cargokit, and commits the generated native scaffold, Rust FFI source and Cargo.lock after successful checks. No model weights are included; model selection remains gated on device benchmarks and redistribution-licence review.
 
 ## Product commitments
 
