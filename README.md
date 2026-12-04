@@ -66,8 +66,8 @@ Flutter application:
 
 ~~~sh
 cd apps/nurture_app
-flutter create --platforms=android,ios,linux,macos,windows --org com.srgtcauliflour .
 flutter_rust_bridge_codegen integrate --rust-crate-name nurture_api --rust-crate-dir ../../crates/nurture-api --platforms android,ios,linux,macos,windows --no-write-lib --no-integration-test --skip-fvm-install
+flutter create --platforms=android,ios,linux,macos,windows --org com.srgtcauliflour .
 flutter pub get
 flutter analyze --fatal-infos
 flutter test

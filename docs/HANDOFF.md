@@ -43,7 +43,7 @@ The current schema stores identity, birth timestamp, lifecycle stage and initial
 
 Workflow: .github/workflows/ci.yml. Rust checks: cargo fmt --all -- --check, cargo generate-lockfile, cargo test --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings. Flutter checks: generate platform runners, FRB/Cargokit integration and code generation, pub get, analyze --fatal-infos and widget tests. After both jobs pass on a push to main, the sync job commits generated build integration, Rust FFI and Cargo.lock, then dispatches a clean verification run.
 
-Run #82 passed the full baseline: https://github.com/srgtcauliflour/project-nurture/actions/runs/47322101919. Run #83 found only the missing test import in Flutter analysis; the fix is included in the current commit. Do not claim the new UI tests passed until a later run is green.
+Run #82 passed the full baseline: https://github.com/srgtcauliflour/project-nurture/actions/runs/47322101919. Run #83 passed Rust but found the missing UI test import. Run #84 then exposed an ordering issue: Flutter runner generation invokes dependency resolution before the local Cargokit package exists. The workflow now integrates Cargokit before generating platform runners. Do not claim the new UI tests passed until a later run is green.
 
 ## Risks and gaps
 
@@ -57,7 +57,7 @@ Run #82 passed the full baseline: https://github.com/srgtcauliflour/project-nurt
 
 ## Next actions
 
-1. Verify the fixed Flutter birth-flow tests and the five platform runner generation in CI.
+1. Verify that Cargokit integration followed by platform runner generation resolves the local plugin and that the birth-flow widget tests pass in CI.
 2. Allow the post-check sync job to commit generated native scaffolding, Rust FFI and Cargo.lock; verify the clean follow-up run.
 3. Build iOS simulator and Android debug targets, then validate first-launch birth and restart restoration.
 4. Produce and test a signed IPA on the iPhone 17 Pro Max.

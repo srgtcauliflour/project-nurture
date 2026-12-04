@@ -61,9 +61,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Install flutter_rust_bridge code generator
         run: cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
-      - name: Generate Flutter platform runners
-        working-directory: apps/nurture_app
-        run: flutter create --platforms=android,ios,linux,macos,windows --org com.srgtcauliflour .
       - name: Integrate native Rust builds
         working-directory: apps/nurture_app
         run: >-
@@ -74,6 +71,9 @@ jobs:
           --no-write-lib
           --no-integration-test
           --skip-fvm-install
+      - name: Generate Flutter platform runners
+        working-directory: apps/nurture_app
+        run: flutter create --platforms=android,ios,linux,macos,windows --org com.srgtcauliflour .
       - name: Generate Dart/Rust bridge bindings
         run: flutter_rust_bridge_codegen generate --config-file flutter_rust_bridge.yaml
       - working-directory: apps/nurture_app
