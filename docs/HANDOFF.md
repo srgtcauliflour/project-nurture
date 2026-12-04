@@ -26,7 +26,8 @@ The pretrained foundation model has general prior knowledge. Owner-specific pers
 - [x] Product, architecture, implementation, memory, learning, voice, privacy and acceptance docs.
 - [ ] Commit the generated Cargo.lock to the repository. CI currently generates it and runs locked checks; the lockfile is available as the cargo-lockfile artifact.
 - [x] Flutter-facing Rust bridge API functions added in `crates/nurture-api/src/api.rs` for store initialisation, lookup and birth.
-- [ ] Generated Dart bindings and app-level persistent birth flow (CI generation step added; pending validation).
+- [x] Flutter shell now uses the standard Flutter Material library; removed the unused third-party UI package.
+- [ ] Generated Dart bindings and app-level persistent birth flow (CI generation step added; pending validation). The first bridge CI attempt exposed one rustfmt-only formatting failure, corrected in the latest commit.
 - [ ] Bundled model and local inference.
 - [ ] Offline speech assets/runtime.
 
