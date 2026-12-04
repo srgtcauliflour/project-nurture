@@ -24,7 +24,7 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all -- --check
-      - run: cargo test --workspace
+      - run: cargo test --workspace --locked
       - run: cargo clippy --workspace --all-targets -- -D warnings
   flutter:
     name: Flutter application shell
