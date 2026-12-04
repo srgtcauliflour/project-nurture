@@ -2,7 +2,7 @@
 
 A private, offline-first AI companion that grows through owner-directed education, persistent memory, voice interaction and adaptive visual development.
 
-> **Status:** M0 repository foundation is in place. M1 is underway: the Rust core now has a SQLite-backed companion repository and schema migration. No model weights are included yet; model selection is gated on device benchmarks and redistribution-licence review.
+> **Status:** M0 is complete. M1 is underway. The Rust core now has a SQLite-backed companion repository with database-enforced single-companion identity. The latest complete GitHub Actions run passed Rust formatting, tests, Clippy, Flutter analysis and Flutter widget tests. No model weights are included yet; model selection is gated on device benchmarks and redistribution-licence review.
 
 ## Product commitments
 
@@ -26,11 +26,12 @@ A private, offline-first AI companion that grows through owner-directed educatio
 
 Implemented:
 - Rust workspace and platform-independent companion domain types.
-- SQLite repository with versioned migration, persistent companion identity and database-enforced single-companion constraint.
-- Unit tests for empty installation, birth, one-companion enforcement, persistence across reopen and explicit reset.
+- SQLite repository with schema migration, persistent companion identity and database-enforced single-companion constraint.
+- Create, read and explicit reset operations.
+- Tests for empty installation, birth, one-companion enforcement, persistence across reopen and explicit reset.
 - Flutter application shell and widget test.
 - GitHub Actions checks for Rust formatting/tests/Clippy and Flutter analysis/widget tests.
-- Product, architecture, privacy, memory, learning, voice and handoff documentation.
+- Product, architecture, privacy, memory, learning, voice, acceptance and handoff documentation.
 
 Not yet implemented:
 - Generated Flutter/Rust bridge and app-level persistent birth flow.
@@ -54,20 +55,22 @@ Not yet implemented:
 
 Rust core:
 
-```sh
+~~~sh
 cargo fmt --all -- --check
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
-```
+~~~
 
 Flutter application:
 
-```sh
+~~~sh
 cd apps/nurture_app
 flutter pub get
 flutter analyze --fatal-infos
 flutter test
-```
+~~~
+
+The CI workflow regenerates and validates the Rust dependency lockfile before running locked tests. The generated lockfile is currently retained as a CI artifact and still needs to be committed to the repository.
 
 The app shell intentionally does not pretend that inference, speech or the companion habitat are implemented yet. Those arrive in staged milestones.
 
