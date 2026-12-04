@@ -1,4 +1,5 @@
 //! Flutter-facing bridge functions. Keep all owner data local to this process.
+
 use crate::CompanionService;
 use nurture_core::Companion;
 use std::sync::{Mutex, OnceLock};
@@ -29,7 +30,9 @@ impl From<Companion> for CompanionDto {
             nurture_core::LifecycleStage::Child => "child",
             nurture_core::LifecycleStage::Adolescent => "adolescent",
             nurture_core::LifecycleStage::Adult => "adult",
-        }.to_owned();
+        }
+        .to_owned();
+
         Self {
             id: companion.id,
             name: companion.name,
@@ -45,23 +48,41 @@ impl From<Companion> for CompanionDto {
 
 /// Opens the installation-local SQLite store. Call once during application startup.
 pub fn initialise_store(database_path: String) -> Result<(), String> {
-    let service = CompanionService::open(database_path).map_err(|error| error.to_string())?;
-    let mut slot = service_slot().lock().map_err(|_| "companion service lock is unavailable".to_owned())?;
+    let service =
+        CompanionService::open(database_path).map_err(|error| error.to_string())?;
+    let mut slot = service_slot()
+        .lock()
+        .map_err(|_| "companion service lock is unavailable".to_owned())?;
     *slot = Some(service);
     Ok(())
 }
 
 /// Returns the existing companion, or None on a first launch.
 pub fn get_companion() -> Result<Option<CompanionDto>, String> {
-    let slot = service_slot().lock().map_err(|_| "companion service lock is unavailable".to_owned())?;
-    let service = slot.as_ref().ok_or_else(|| "local store has not been initialised".to_owned())?;
-    service.get_companion().map(|value| value.map(CompanionDto::from)).map_err(|error| error.to_string())
+    let slot = service_slot()
+        .lock()
+        .map_err(|_| "companion service lock is unavailable".to_owned())?;
+    let service = slot
+        .as_ref()
+        .ok_or_else(|| "local store has not been initialised".to_owned())?;
+
+    service
+        .get_companion()
+        .map(|value| value.map(CompanionDto::from))
+        .map_err(|error| error.to_string())
 }
 
 /// Creates the installation's one companion. The database rejects duplicate births.
 pub fn create_companion(name: String) -> Result<CompanionDto, String> {
-    let slot = service_slot().lock().map_err(|_| "companion service lock is unavailable".to_owned())?;
-    let service = slot.as_ref().ok_or_else(|| "local store has not been initialised".to_owned())?;
-    service.create_companion(&name).map(CompanionDto::from).map_err(|error| error.to_string())
-}
+    let slot = service_slot()
+        .lock()
+        .map_err(|_| "companion service lock is unavailable".to_owned())?;
+    let service = slot
+        .as_ref()
+        .ok_or_else(|| "local store has not been initialised".to_owned())?;
 
+    service
+        .create_companion(&name)
+        .map(CompanionDto::from)
+        .map_err(|error| error.to_string())
+}
