@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/nurture-core"]
+members = ["crates/nurture-core", "crates/nurture-api"]
 
 [workspace.package]
 edition = "2021"
