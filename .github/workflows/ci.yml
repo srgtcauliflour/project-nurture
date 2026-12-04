@@ -43,6 +43,7 @@ jobs:
           channel: stable
           cache: true
       - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
       - name: Install flutter_rust_bridge code generator
         run: cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
       - name: Generate Dart/Rust bridge bindings
@@ -50,7 +51,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: nurture-rust-bridge-bindings
-          path: apps/nurture_app/lib/src/rust/
+          path: |
+            apps/nurture_app/lib/src/rust/
+            crates/nurture-api/src/frb_generated.rs
       - working-directory: apps/nurture_app
         run: flutter pub get
       - working-directory: apps/nurture_app
