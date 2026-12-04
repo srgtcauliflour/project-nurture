@@ -1,6 +1,6 @@
 # Project Nurture — AI Handoff
 
-Last updated: 2026-12-04. Repository: https://github.com/srgtcauliflour/project-nurture. Current milestone: M1 — durable companion birth and persistence.
+Last updated: 2026-12-04. Repository: https://github.com/srgtcauliflour/project-nurture. Current milestone: M1 — persistent companion birth and Flutter/Rust integration.
 
 ## Locked decisions
 
@@ -20,8 +20,9 @@ The pretrained foundation model has general prior knowledge. Owner-specific pers
 - [x] Persistent create/read/reset operations.
 - [x] Tests for empty state, birth, duplicate prevention, restart persistence, blank identity rejection and explicit reset.
 - [x] Flutter application shell and widget test.
-- [x] Initial Rust/Flutter GitHub Actions CI.
+- [x] GitHub Actions: Rust formatting, unit tests and Clippy passed; Flutter dependency resolution, analysis and widget tests passed on the latest complete run (2026-12-04, commit dfcecd9).
 - [x] Product, architecture, implementation, memory, learning, voice, privacy and acceptance docs.
+- [ ] Commit the generated Cargo.lock to the repository. CI currently generates it and runs locked checks; the lockfile is available as the cargo-lockfile artifact.
 - [ ] Generated Flutter/Rust bridge and app-level persistent birth flow.
 - [ ] Bundled model and local inference.
 - [ ] Offline speech assets/runtime.
@@ -32,15 +33,15 @@ Flutter UI → flutter_rust_bridge (planned) → Rust domain core → local stor
 
 ## Persistence contract
 
-The SQLite companion table has a singleton primary key with CHECK(singleton = 1), so the database—not merely an in-memory guard—rejects a second companion. Migration version is recorded with PRAGMA user_version. The repository supports open(path), in_memory(), create, get and reset. Reset is a low-level primitive; any UI must require explicit user confirmation and must clearly explain that companion data will be destroyed.
+The SQLite companion table has a singleton primary key with CHECK(singleton = 1), so the database—not merely an in-memory guard—rejects a second companion. Migration version is recorded with PRAGMA user_version. The repository supports open(path), in_memory(), create, get and reset. Reset is a low-level primitive; any UI must require explicit confirmation and clearly explain that companion data will be destroyed.
 
 The current schema stores identity, birth timestamp, lifecycle stage and initial development counters. It does not yet store memories, conversation history, personality, imported sources or visual evolution.
 
 ## CI
 
-Workflow: .github/workflows/ci.yml. Rust checks: cargo fmt --all -- --check, cargo test --workspace, cargo clippy --workspace --all-targets -- -D warnings. Flutter checks: pub get, analyze --fatal-infos and test in apps/nurture_app.
+Workflow: .github/workflows/ci.yml. Rust checks: cargo fmt --all -- --check, cargo generate-lockfile, cargo test --workspace --locked, cargo clippy --workspace --all-targets --locked -- -D warnings. Flutter checks: pub get, analyze --fatal-infos and test in apps/nurture_app.
 
-Cargo.lock must be regenerated and committed after dependency graph changes. CI currently allows Cargo to resolve the lockfile because the SQLite dependency was just introduced; do not claim a locked dependency graph until a generated lockfile is committed.
+The latest complete run passed all Rust and Flutter jobs. Workflow link: https://github.com/srgtcauliflour/project-nurture/actions/runs/47313947530.
 
 ## Risks and gaps
 
@@ -54,7 +55,7 @@ Cargo.lock must be regenerated and committed after dependency graph changes. CI 
 
 ## Next actions
 
-1. Validate the SQLite repository with GitHub Actions and fix any errors.
+1. Commit the generated Cargo.lock from the CI artifact.
 2. Integrate flutter_rust_bridge and expose get/create companion to Dart.
 3. Build a minimal birth screen and persist the created companion locally.
 4. Generate all five Flutter platform runners and validate builds.
