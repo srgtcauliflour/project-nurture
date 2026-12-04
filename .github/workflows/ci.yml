@@ -70,7 +70,7 @@ jobs:
         run: flutter test
       - name: Test Cargokit library artifact naming
         working-directory: apps/nurture_app/rust_builder/cargokit/build_tool
-        run: dart pub get && dart test
+        run: flutter pub get && flutter test
       - uses: actions/upload-artifact@v4
         with:
           name: nurture-rust-integration-scaffold

@@ -2,7 +2,7 @@
 
 A private, offline-first AI companion that grows through owner-directed education, persistent memory, voice interaction and adaptive visual development.
 
-> **Status:** M0 is complete. M1 has a Rust SQLite identity store, Flutter/Rust bridge, first-launch birth flow and committed Cargokit/native runner scaffolding for all five platforms. Run #89 passed Rust and Flutter validation. Run #90 passed Rust, Flutter and Android ARM64 APK compilation, but the iOS simulator build exposed a Cargokit artifact lookup failure. Investigation found that Cargo package names may contain hyphens while emitted Rust library filenames use underscores; Cargokit was looking for the unnormalised filename. A targeted fix and regression tests are now being added. No model weights are included; model selection remains gated on device benchmarks and redistribution-licence review.
+> **Status:** M0 is complete. M1 has a Rust SQLite identity store, Flutter/Rust bridge, first-launch birth flow and committed Cargokit/native runner scaffolding for all five platforms. Run #89 passed Rust and Flutter validation. Run #90 exposed a Cargokit artifact lookup failure on iOS. The package/library naming fix is committed; run #91 confirmed Rust checks, Flutter analysis and all four app widget tests pass, but its dedicated Cargokit test step failed because the raw Dart CLI could not locate a Flutter SDK snapshot. CI is being changed to invoke that Dart package through Flutter's test runner before native builds are re-attempted. No model weights are included; model selection remains gated on device benchmarks and redistribution-licence review.
 
 ## Product commitments
 
@@ -76,7 +76,7 @@ flutter analyze --fatal-infos
 flutter test
 ~~~
 
-CI performs this integration and, after Flutter and Rust validation pass, commits generated Cargokit, platform runner, Rust FFI and Cargo.lock changes to `main`. The commit triggers a clean follow-up CI run. Bridge generation runs once in the Flutter job; the Rust job compiles the checked-in generated FFI directly. Native build jobs compile an Android ARM64 debug APK, an iOS simulator app and an unsigned iOS device app using the Xcode 27 runner. Cargokit artifact-name normalization is covered by dedicated Dart unit tests.
+CI performs this integration and, after Flutter and Rust validation pass, commits generated Cargokit, platform runner, Rust FFI and Cargo.lock changes to `main`. The commit triggers a clean follow-up CI run. Bridge generation runs once in the Flutter job; the Rust job compiles the checked-in generated FFI directly. Native build jobs compile an Android ARM64 debug APK, an iOS simulator app and an unsigned iOS device app using the Xcode 27 runner. Cargokit artifact-name normalization is covered by dedicated Dart unit tests, run through `flutter test` so the Flutter-managed Dart SDK is used consistently.
 
 The app opens the installation-local SQLite store through Rust, displays the birth flow when no companion exists, and restores an existing companion on later launches. It intentionally does not pretend that inference, speech or the companion habitat are implemented yet.
 

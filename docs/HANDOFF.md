@@ -25,7 +25,7 @@ The pretrained foundation model has general prior knowledge. Owner-specific pers
 - [x] Run #89 passed Rust formatting, tests, Clippy, Flutter analysis and widget tests.
 - [x] Run #90 Android ARM64 APK build command completed successfully.
 - [ ] Native Rust library artifact packaging verified on Android and iOS. Run #90 iOS simulator build failed because Cargokit looked for a hyphenated library filename, while Cargo emits the underscore-normalised Rust library filename.
-- [ ] Validate the Cargokit filename-normalization fix with Dart unit tests and fresh iOS/Android builds.
+- [ ] Validate the Cargokit filename-normalization fix with Dart unit tests and fresh iOS/Android builds. Run #91 confirmed the source patch survives bridge integration; app analysis and all four widget tests passed, but the standalone Dart test command failed before executing tests because the Dart CLI could not locate Flutter's `frontend_server.dart.snapshot`. CI now runs the package tests with `flutter test`.
 - [ ] Verify the complete birth flow on a physical iPhone and produce a signed IPA.
 - [ ] Bundled model and local inference.
 - [ ] Offline speech assets/runtime.
@@ -55,7 +55,8 @@ Workflow: `.github/workflows/ci.yml`.
 - Sync: after Rust and Flutter checks pass on main, generated scaffold, Rust FFI and Cargo.lock are committed and a clean verification run is dispatched.
 
 Run #89 passed: https://github.com/srgtcauliflour/project-nurture/actions/runs/47326305456.
-Run #90: Rust and Flutter jobs passed; Android ARM64 APK job passed; iOS simulator build failed during Cargokit artifact lookup. Failure details were retrieved from the workflow logs. The underlying naming mismatch is now patched in the vendored build tool; regression tests and a new native build run must pass before marking native library integration complete.
+Run #90: Rust and Flutter jobs passed; Android ARM64 APK command passed; iOS simulator build failed during Cargokit artifact lookup.
+Run #91: Rust checks passed; Flutter analysis and all four app widget tests passed. Cargokit regression tests failed to start because `dart test` attempted to use a Flutter SDK snapshot unavailable to the raw Dart invocation. Inspection confirmed the Cargokit patch was not overwritten by integration. The workflow test command is being changed to `flutter pub get && flutter test`. Native builds were skipped because the Flutter job failed.
 
 ## Risks and gaps
 
@@ -69,8 +70,8 @@ Run #90: Rust and Flutter jobs passed; Android ARM64 APK job passed; iOS simulat
 
 ## Next actions
 
-1. Run Cargokit unit tests for hyphen-to-underscore library naming.
-2. Re-run Android ARM64 and iOS simulator/device native builds; inspect produced artifacts.
+1. Confirm the Cargokit unit tests run through Flutter's test runner and pass.
+2. Re-run Android ARM64 and iOS simulator/device native builds; inspect produced artifacts, including the Android APK's `lib/arm64-v8a/libnurture_api.so`.
 3. Validate first-launch birth and restart restoration on a physical iPhone and produce a signed IPA.
 4. Benchmark bundled model candidates on the iPhone 17 Pro Max and a 16 GB CPU desktop; record licence evidence.
 5. Begin M2 source-backed memory/learning schema and ingestion pipeline after M1 native integration is stable.
