@@ -1,8 +1,8 @@
 //! Application-facing service boundary between UI bindings and the domain core.
 //! Keep platform UI dependencies out of this crate; this crate is the FFI boundary.
 
-mod frb_generated;
 pub mod api;
+mod frb_generated;
 
 use nurture_core::{Companion, CompanionRepository, PersistenceError};
 use std::path::Path;
