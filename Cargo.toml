@@ -1,7 +1,11 @@
 [workspace]
 resolver = "2"
 members = ["crates/nurture-core"]
+
 [workspace.package]
 edition = "2021"
 license = "Apache-2.0"
 version = "0.1.0"
+
+[workspace.dependencies]
+rusqlite = { version = "0.32", features = ["bundled"] }
