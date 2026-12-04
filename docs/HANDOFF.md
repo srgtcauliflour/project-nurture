@@ -25,13 +25,14 @@ The pretrained foundation model has general prior knowledge. Owner-specific pers
 - [x] GitHub Actions: Rust formatting, unit tests and Clippy passed; Flutter dependency resolution, analysis and widget tests passed on the latest complete run (2026-12-04, commit dfcecd9).
 - [x] Product, architecture, implementation, memory, learning, voice, privacy and acceptance docs.
 - [ ] Commit the generated Cargo.lock to the repository. CI currently generates it and runs locked checks; the lockfile is available as the cargo-lockfile artifact.
-- [ ] Generated Flutter/Rust bridge and app-level persistent birth flow (service boundary now exists in `crates/nurture-api`).
+- [x] Flutter-facing Rust bridge API functions added in `crates/nurture-api/src/api.rs` for store initialisation, lookup and birth.
+- [ ] Generated Dart bindings and app-level persistent birth flow (CI generation step added; pending validation).
 - [ ] Bundled model and local inference.
 - [ ] Offline speech assets/runtime.
 
 ## Architecture
 
-Flutter UI → flutter_rust_bridge (planned) → Rust domain core → local storage/model/speech adapters. No networking, model inference or UI dependencies belong in the domain core. Model and speech engines remain replaceable. Model weights and voice data require independent licence audits.
+Flutter UI → flutter_rust_bridge (API module implemented; generated Dart bindings pending) → `nurture-api` → Rust domain core → local storage/model/speech adapters. No networking, model inference or UI dependencies belong in the domain core. Model and speech engines remain replaceable. Model weights and voice data require independent licence audits.
 
 ## Persistence contract
 
@@ -57,12 +58,12 @@ The latest complete run passed all Rust and Flutter jobs. Workflow link: https:/
 
 ## Next actions
 
-1. Integrate flutter_rust_bridge around `nurture-api` and expose get/create companion to Dart.
-2. Build a minimal birth screen and persist the created companion locally.
-3. Generate all five Flutter platform runners and validate builds.
-4. Commit the complete generated Cargo.lock from a clean workspace resolution.
-5. Benchmark bundled model candidates on iPhone 17 Pro Max and a 16 GB CPU desktop; record licence evidence.
-6. Integrate local inference only after qualification.
+1. Validate the new bridge codegen CI step and correct any Rust/FRB generator errors.
+2. Retrieve and commit generated Dart bindings; add the FRB runtime dependency and platform-native build integration.
+3. Build a first-launch birth screen backed by the local SQLite store and test restoration after restart.
+4. Generate all five Flutter platform runners and validate builds.
+5. Commit the complete generated Cargo.lock from a clean workspace resolution.
+6. Benchmark bundled model candidates on iPhone 17 Pro Max and a 16 GB CPU desktop; record licence evidence.
 
 ## Working rules
 
