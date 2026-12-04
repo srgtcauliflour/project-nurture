@@ -16,15 +16,6 @@ pub enum LifecycleStage {
 }
 
 impl LifecycleStage {
-    pub(crate) fn as_db_value(&self) -> &'static str {
-        match self {
-            Self::Infant => "infant",
-            Self::Child => "child",
-            Self::Adolescent => "adolescent",
-            Self::Adult => "adult",
-        }
-    }
-
     pub(crate) fn from_db_value(value: &str) -> Result<Self, PersistenceError> {
         match value {
             "infant" => Ok(Self::Infant),
